@@ -208,19 +208,19 @@ Agora é o momento de consolidar o aprendizado e testar sua rapidez e precisão 
 
 👉 **Acesse os simulados da Parte 04 de EIGRP (CCNP ENCOR 350-401)**
 
-🔗 [Abrir Simulados de EIGRP — Parte 04](https://alcancil.github.io/Cisco/CCNP%20350-401%20ENCOR/03%20-%20Infrastructure/05%20-%20EIGRP/04%20-%20Vizinhanca_Adjacencia_e_Metricas_K/Arquivos/Simulado/)
+🔗 [Abrir Simulados de EIGRP — Parte 04](https://alcancil.github.io/Cisco/CCNP%20350-401%20ENCOR/03%20-%20Infrastructure/05%20-%20EIGRP/05%20-%20EIGRP_Vizinhanca_Adjacencia_M%C3%A9tricas_K/Arquivos/Simulado/)
 
 **Simulados temáticos:**
 
-1. [Vizinhança vs. Adjacência: Descoberta, Hello e Troca de Rotas](https://alcancil.github.io/Cisco/CCNP%20350-401%20ENCOR/03%20-%20Infrastructure/05%20-%20EIGRP/04%20-%20Vizinhanca_Adjacencia_e_Metricas_K/Arquivos/Simulado/01.html)
-2. [Requisitos Obrigatórios de Adjacência: AS, K-Values, Sub-rede e Autenticação](https://alcancil.github.io/Cisco/CCNP%20350-401%20ENCOR/03%20-%20Infrastructure/05%20-%20EIGRP/04%20-%20Vizinhanca_Adjacencia_e_Metricas_K/Arquivos/Simulado/02.html)
-3. [Diagnóstico de Falhas e Pegadinhas de Prova: Timers Assimétricos e Router-ID](https://alcancil.github.io/Cisco/CCNP%20350-401%20ENCOR/03%20-%20Infrastructure/05%20-%20EIGRP/04%20-%20Vizinhanca_Adjacencia_e_Metricas_K/Arquivos/Simulado/03.html)
-4. [Anatomia dos K-Values (K1 a K5 / K6) e Comando `metric weights`](https://alcancil.github.io/Cisco/CCNP%20350-401%20ENCOR/03%20-%20Infrastructure/05%20-%20EIGRP/04%20-%20Vizinhanca_Adjacencia_e_Metricas_K/Arquivos/Simulado/04.html)
-5. [Estabilidade de Topologia, Route Flapping e Fórmula de Métrica EIGRP](https://alcancil.github.io/Cisco/CCNP%20350-401%20ENCOR/03%20-%20Infrastructure/05%20-%20EIGRP/04%20-%20Vizinhanca_Adjacencia_e_Metricas_K/Arquivos/Simulado/05.html)
+1. [Vizinhança vs. Adjacência: Descoberta, Hello e Troca de Rotas](https://alcancil.github.io/Cisco/CCNP%20350-401%20ENCOR/03%20-%20Infrastructure/05%20-%20EIGRP/05%20-%20EIGRP_Vizinhanca_Adjacencia_M%C3%A9tricas_K/Arquivos/Simulado/01.html)
+2. [Requisitos Obrigatórios de Adjacência: AS, K-Values, Sub-rede e Autenticação](https://alcancil.github.io/Cisco/CCNP%20350-401%20ENCOR/03%20-%20Infrastructure/05%20-%20EIGRP/05%20-%20EIGRP_Vizinhanca_Adjacencia_M%C3%A9tricas_K/Arquivos/Simulado/02.html)
+3. [Diagnóstico de Falhas e Pegadinhas de Prova: Timers Assimétricos e Router-ID](https://alcancil.github.io/Cisco/CCNP%20350-401%20ENCOR/03%20-%20Infrastructure/05%20-%20EIGRP/05%20-%20EIGRP_Vizinhanca_Adjacencia_M%C3%A9tricas_K/Arquivos/Simulado/03.html)
+4. [Anatomia dos K-Values (K1 a K5 / K6) e Comando `metric weights`](https://alcancil.github.io/Cisco/CCNP%20350-401%20ENCOR/03%20-%20Infrastructure/05%20-%20EIGRP/05%20-%20EIGRP_Vizinhanca_Adjacencia_M%C3%A9tricas_K/Arquivos/Simulado/04.html)
+5. [Estabilidade de Topologia, Route Flapping e Fórmula de Métrica EIGRP](https://alcancil.github.io/Cisco/CCNP%20350-401%20ENCOR/03%20-%20Infrastructure/05%20-%20EIGRP/05%20-%20EIGRP_Vizinhanca_Adjacencia_M%C3%A9tricas_K/Arquivos/Simulado/05.html)
 
-**Simulado completo da Parte 04:** [50 questões — 75 minutos](https://alcancil.github.io/Cisco/CCNP%20350-401%20ENCOR/03%20-%20Infrastructure/05%20-%20EIGRP/04%20-%20Vizinhanca_Adjacencia_e_Metricas_K/Arquivos/Simulado/completo.html)
+**Simulado completo da Parte 04:** [50 questões — 75 minutos](https://alcancil.github.io/Cisco/CCNP%20350-401%20ENCOR/03%20-%20Infrastructure/05%20-%20EIGRP/05%20-%20EIGRP_Vizinhanca_Adjacencia_M%C3%A9tricas_K/Arquivos/Simulado/completo.html)
 
-**📊 Painel de Estatísticas:** [Acompanhe seu desempenho](https://alcancil.github.io/Cisco/CCNP%20350-401%20ENCOR/03%20-%20Infrastructure/05%20-%20EIGRP/04%20-%20Vizinhanca_Adjacencia_e_Metricas_K/Arquivos/Simulado/dashboard.html)
+**📊 Painel de Estatísticas:** [Acompanhe seu desempenho](https://alcancil.github.io/Cisco/CCNP%20350-401%20ENCOR/03%20-%20Infrastructure/05%20-%20EIGRP/05%20-%20EIGRP_Vizinhanca_Adjacencia_M%C3%A9tricas_K/Arquivos/Simulado/dashboard.html)
 
 ## 🧪 Próximos Passos
 
