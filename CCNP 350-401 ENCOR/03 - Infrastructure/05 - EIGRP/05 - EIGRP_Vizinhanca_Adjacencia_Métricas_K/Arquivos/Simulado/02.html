@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Simulado de Eigrp - Requisitos Obrigatórios de Adjacência: AS, K-Values, Sub-rede e Autenticação</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-50 flex items-center justify-center min-h-screen p-6">
+
+  <div class="w-full max-w-2xl bg-white shadow-lg rounded-xl p-6">
+    <div id="start-screen" class="text-center">
+      <h1 class="text-2xl font-bold mb-4">Simulado deSimulado de Eigrp - Requisitos Obrigatórios de Adjacência: AS, K-Values, Sub-rede e Autenticação</h1>
+      <p class="mb-6 text-slate-600">Este simulado contém 10 questões sobre Simulado de Eigrp - Requisitos Obrigatórios de Adjacência: AS, K-Values, Sub-rede e Autenticação. Você terá 10 minutos para concluir.</p>
+      <div class="max-w-sm mx-auto mb-4">
+  <label for="user-name" class="block text-left text-sm font-medium text-slate-700 mb-1">Seu nome</label>
+  <input id="user-name" type="text" placeholder="Digite seu nome" class="w-full px-3 py-2 rounded-lg border" />
+</div>
+<button onclick="startQuiz()" class="px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700">Iniciar</button>
+    </div>
+
+    <div id="quiz-screen" class="hidden">
+      <div class="flex justify-between items-center mb-4">
+        <span id="timer" class="font-semibold text-slate-700">Tempo: 10:00</span>
+        <span id="question-number" class="font-semibold text-slate-700">1</span>
+      </div>
+
+      <div class="w-full bg-slate-200 rounded-full h-3 mb-6">
+        <div id="progress-bar" class="bg-blue-600 h-3 rounded-full transition-all duration-500" style="width: 0%"></div>
+      </div>
+
+      <h2 id="question-text" class="text-lg font-semibold mb-4"></h2>
+      <div id="options" class="space-y-3"></div>
+      <button id="next-btn" onclick="nextQuestion()" disabled class="mt-6 px-5 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700">Próxima Questão</button>
+    </div>
+
+    <div id="result-screen" class="hidden text-center">
+      <h2 class="text-2xl font-bold mb-4">Resultado</h2>
+      <p id="score" class="mb-4 text-lg"></p>
+      <div id="review" class="text-left space-y-4"></div>
+      <button onclick="location.reload()" class="mt-6 px-6 py-3 bg-green-600 text-white rounded-lg hover:bg-green-700">Refazer Simulado</button>
+    </div>
+  </div>
+
+  <script>
+    const quizData = [
+  {
+    "question": "Quais são os quatro requisitos obrigatórios que precisam coincidir para que dois roteadores estabeleçam adjacência EIGRP?",
+    "options": [
+      "Mesmo número de Autonomous System (AS), mesmos K-Values, sub-rede comum em IPv4 (ou Link-Local válido em IPv6) e autenticação compatível quando ativa.",
+      "Mesmo Router-ID, mesmo Hello Timer, mesmo Hold Time e mesma interface física.",
+      "Mesma área OSPF, mesmo process ID, mesma máscara /30 e autenticação SHA-512 obrigatória.",
+      "Mesmo número de AS, mesma tabela de roteamento estática, mesmo variance e mesmo MTU de 9000 bytes."
+    ],
+    "answer": "Mesmo número de Autonomous System (AS), mesmos K-Values, sub-rede comum em IPv4 (ou Link-Local válido em IPv6) e autenticação compatível quando ativa.",
+    "explanation": "A formação de adjacência EIGRP exige igualdade de AS Number, K-Values, compatibilidade de sub-rede primária em IPv4 (ou Link-Local em IPv6) e parâmetros de autenticação quando configurada."
+  },
+  {
+    "question": "Qual é a consequência direta de haver divergência nos K-Values (K1 a K5) entre dois roteadores EIGRP vizinhos?",
+    "options": [
+      "A adjacência é impedida ou derrubada imediatamente, com registro de K-value mismatch.",
+      "A adjacência permanece ativa e o roteador com menor métrica ajusta os K-values do vizinho.",
+      "Apenas as rotas internas são bloqueadas, enquanto rotas externas continuam sendo trocadas.",
+      "O roteador passa a enviar pacotes Hello apenas via broadcast 255.255.255.255."
+    ],
+    "answer": "A adjacência é impedida ou derrubada imediatamente, com registro de K-value mismatch.",
+    "explanation": "Os K-values devem ser idênticos entre os vizinhos no pacote Hello; qualquer diferença impede ou encerra a adjacência por K-value mismatch."
+  },
+  {
+    "question": "Em redes IPv6, qual requisito de endereçamento é fundamental para que roteadores EIGRP formem adjacência no enlace?",
+    "options": [
+      "Possuir endereço Link-Local (FE80::/10) ativo e válido no enlace, sem exigir que os endereços Global Unicast estejam no mesmo prefixo.",
+      "Ter obrigatoriamente endereços Global Unicast na mesma sub-rede /64 sem endereço Link-Local.",
+      "Configurar o comando network com wildcard mask IPv6 dentro do processo EIGRP.",
+      "Utilizar o endereço multicast 224.0.0.10 em vez de FF02::A."
+    ],
+    "answer": "Possuir endereço Link-Local (FE80::/10) ativo e válido no enlace, sem exigir que os endereços Global Unicast estejam no mesmo prefixo.",
+    "explanation": "No EIGRP IPv6, os vizinhos se comunicam por endereços Link-Local (FE80::/10) via FF02::A, não dependendo de prefixos globais na mesma sub-rede para formar adjacência."
+  },
+  {
+    "question": "O que ocorre se um roteador EIGRP exigir autenticação e o vizinho não possuir a mesma configuração de modo criptográfico, chave ou key ID?",
+    "options": [
+      "A adjacência não se forma e ocorre falha de autenticação entre os pares.",
+      "A adjacência sobe em modo não autenticado apenas para pacotes Hello.",
+      "O roteador ignora a falha de chave se ambos estiverem no mesmo Autonomous System.",
+      "A autenticação é desativada automaticamente após o expirar do Hold Time."
+    ],
+    "answer": "A adjacência não se forma e ocorre falha de autenticação entre os pares.",
+    "explanation": "Quando a autenticação está ativa, o vizinho precisa corresponder ao modo, à key chain / key ID e à chave configurada para que a adjacência seja estabelecida."
+  },
+  {
+    "question": "Qual log típico do Cisco IOS indica que um vizinho EIGRP caiu ou não manteve adjacência por diferença nos pesos de métrica?",
+    "options": [
+      "%DUAL-5-NBRCHANGE: ... Neighbor ... is down: K-value mismatch",
+      "%OSPF-5-ADJCHG: Process 1, Nbr ... from LOADING to FULL",
+      "%BGP-5-ADJCHANGE: neighbor ... Down Hold Timer expired",
+      "%STP-6-PORTBLOCK: Port ... blocking"
+    ],
+    "answer": "%DUAL-5-NBRCHANGE: ... Neighbor ... is down: K-value mismatch",
+    "explanation": "Quando os coeficientes K1 a K5 divergem entre os pares, o EIGRP registra a mudança de estado da vizinhança indicando K-value mismatch."
+  },
+  {
+    "question": "Em IPv4, o que significa a mensagem de falha de adjacência not on common subnet?",
+    "options": [
+      "O endereço IP de origem do pacote Hello não pertence à mesma sub-rede primária da interface receptora.",
+      "O roteador vizinho está usando um Autonomous System maior que 65535.",
+      "A interface está configurada com autenticação HMAC-SHA-256 em vez de MD5.",
+      "O Hold Time configurado localmente é maior que o Hello Timer do vizinho."
+    ],
+    "answer": "O endereço IP de origem do pacote Hello não pertence à mesma sub-rede primária da interface receptora.",
+    "explanation": "Em IPv4, o EIGRP exige que o endereço IP primário do vizinho esteja na mesma sub-rede da interface que recebe o Hello; caso contrário, ocorre not on common subnet."
+  },
+  {
+    "question": "Qual é o papel do número de Autonomous System (AS) na formação de adjacência EIGRP?",
+    "options": [
+      "Define o domínio administrativo do EIGRP e exige que os roteadores vizinhos usem o mesmo número de AS para formar adjacência e trocar rotas.",
+      "Identifica globalmente a organização na internet pública da mesma forma que o ASN do BGP.",
+      "Determina o multiplicador de variance usado no balanceamento desigual.",
+      "Substitui a necessidade de configurar o comando network em IPv4."
+    ],
+    "answer": "Define o domínio administrativo do EIGRP e exige que os roteadores vizinhos usem o mesmo número de AS para formar adjacência e trocar rotas.",
+    "explanation": "No EIGRP, o número de AS delimita o domínio interno do protocolo; processos com AS diferentes permanecem isolados e não formam adjacência entre si."
+  },
+  {
+    "question": "Quais modos de autenticação são mencionados no material para proteger a troca de mensagens no EIGRP?",
+    "options": [
+      "MD5 (no Classic Mode) e MD5 ou HMAC-SHA-256 (no Named Mode).",
+      "Apenas plaintext (texto claro) e WEP.",
+      "Somente IPSec ESP em modo túnel obrigatório.",
+      "Apenas RADIUS sem uso de key chain."
+    ],
+    "answer": "MD5 (no Classic Mode) e MD5 ou HMAC-SHA-256 (no Named Mode).",
+    "explanation": "O material destaca o uso de autenticação com key chain utilizando MD5 no Classic Mode e MD5 ou HMAC-SHA-256 no Named Mode."
+  },
+  {
+    "question": "Por que dois roteadores com o mesmo número de AS ainda podem falhar ao estabelecer adjacência EIGRP no mesmo enlace?",
+    "options": [
+      "Porque o mesmo AS é apenas um dos requisitos; divergências em K-values, sub-rede primária (IPv4) ou autenticação também bloqueiam a adjacência.",
+      "Porque o EIGRP proíbe mais de uma adjacência por roteador dentro do mesmo AS.",
+      "Porque o comando router eigrp não envia pacotes Hello no mesmo AS.",
+      "Porque o AS só é validado após a troca de rotas estáticas."
+    ],
+    "answer": "Porque o mesmo AS é apenas um dos requisitos; divergências em K-values, sub-rede primária (IPv4) ou autenticação também bloqueiam a adjacência.",
+    "explanation": "Ter o mesmo AS é necessário, mas não suficiente: K-values, sub-rede comum em IPv4 (ou Link-Local em IPv6) e autenticação também devem ser compatíveis."
+  },
+  {
+    "question": "Qual é a relação entre o pacote Hello e a validação dos parâmetros obrigatórios de adjacência no EIGRP?",
+    "options": [
+      "Os pacotes Hello carregam e permitem validar parâmetros como AS e K-values entre os roteadores no enlace antes de consolidar a adjacência e trocar Updates.",
+      "Os pacotes Hello não contêm informações de AS ou K-values e servem apenas para encaminhar dados de usuários.",
+      "A validação de AS e K-values ocorre somente após o Hold Time expirar.",
+      "Os pacotes Hello são enviados apenas depois que a tabela de roteamento já está convergida."
+    ],
+    "answer": "Os pacotes Hello carregam e permitem validar parâmetros como AS e K-values entre os roteadores no enlace antes de consolidar a adjacência e trocar Updates.",
+    "explanation": "Durante a descoberta e troca de Hellos, os roteadores verificam os parâmetros obrigatórios no enlace para estabelecer a adjacência e iniciar a troca confiável de Updates."
+  }
+      
+      // 👉 Adicione mais questões aqui
+    ];
+
+    // Randomiza ordem das questões
+    quizData.sort(() => Math.random() - 0.5);
+
+    let currentQuestionIndex = 0;
+    let score = 0;
+    let timer;
+    const totalTime = 10 * 60;
+    
+    // Armazena as respostas do usuário para revisão
+    let userAnswers = [];
+
+    const startScreen = document.getElementById("start-screen");
+    const quizScreen = document.getElementById("quiz-screen");
+    const resultScreen = document.getElementById("result-screen");
+    const questionTextEl = document.getElementById("question-text");
+    const optionsContainer = document.getElementById("options");
+    const nextBtn = document.getElementById("next-btn");
+    const scoreEl = document.getElementById("score");
+    const questionNumberEl = document.getElementById("question-number");
+    const timerEl = document.getElementById("timer");
+    const reviewEl = document.getElementById("review");
+
+const SIMULADO_ID = "teste01";
+const SIMULADO_TITULO = document.title || "Simulado";
+let startTime = null;
+let currentUserName = "";
+
+// Helpers para salvar resultados no LocalStorage
+function formatSeconds(s) {
+  const m = Math.floor(s / 60);
+  const r = s % 60;
+  return `${String(m).padStart(2, "0")}:${String(r).padStart(2, "0")}`;
+}
+function saveResult(record) {
+  try {
+    const raw = localStorage.getItem("simulados");
+    const arr = raw ? JSON.parse(raw) : [];
+    arr.push(record);
+    localStorage.setItem("simulados", JSON.stringify(arr));
+  } catch (e) { console.warn("Falha ao salvar resultado:", e); }
+}
+
+
+    function startQuiz() {
+  const nameInput = document.getElementById("user-name");
+  const nameVal = (nameInput?.value || "").trim();
+  if (!nameVal) { alert("Por favor, informe seu nome antes de iniciar."); return; }
+  currentUserName = nameVal;
+  startTime = Date.now();
+      startScreen.classList.add("hidden");
+      quizScreen.classList.remove("hidden");
+      showQuestion();
+      startTimer();
+    }
+
+    function startTimer() {
+      let timeLeft = totalTime;
+      timer = setInterval(() => {
+        const minutes = Math.floor(timeLeft / 60);
+        const seconds = timeLeft % 60;
+        timerEl.textContent = `Tempo: ${minutes}:${seconds < 10 ? "0" : ""}${seconds}`;
+        if (timeLeft-- <= 0) {
+          clearInterval(timer);
+          showResults();
+        }
+      }, 1000);
+    }
+
+    function updateProgressBar() {
+      const progress = ((currentQuestionIndex + 1) / quizData.length) * 100;
+      document.getElementById('progress-bar').style.width = `${progress}%`;
+    }
+
+    function showQuestion() {
+      const q = quizData[currentQuestionIndex];
+      questionNumberEl.textContent = `${currentQuestionIndex+1}/${quizData.length}`;
+      questionTextEl.textContent = q.question;
+      optionsContainer.innerHTML = '';
+
+      const shuffled = [...q.options].sort(() => Math.random() - 0.5);
+      shuffled.forEach(opt => {
+        const b = document.createElement("button");
+        b.textContent = opt;
+        b.classList.add("quiz-option","w-full","text-left","p-4","border-2","rounded-lg","transition-colors","duration-200","hover:bg-blue-100","hover:border-blue-400");
+        b.onclick = () => selectOption(b, opt);
+        optionsContainer.appendChild(b);
+      });
+
+      nextBtn.textContent = currentQuestionIndex === quizData.length - 1 ? "Ver Resultados" : "Próxima Questão";
+      nextBtn.disabled = true;
+
+      updateProgressBar();
+    }
+
+    function selectOption(button, selected) {
+      const q = quizData[currentQuestionIndex];
+      const buttons = document.querySelectorAll(".quiz-option");
+
+      buttons.forEach(b => b.disabled = true);
+
+      // Armazena a resposta do usuário para a revisão
+      userAnswers[currentQuestionIndex] = selected;
+
+      if (selected === q.answer) {
+        button.classList.add("bg-green-200","border-green-600");
+        score++;
+      } else {
+        button.classList.add("bg-red-200","border-red-600");
+        buttons.forEach(b => {
+          if (b.textContent === q.answer) b.classList.add("bg-green-200","border-green-600");
+        });
+      }
+
+      nextBtn.disabled = false;
+    }
+
+    function nextQuestion() {
+      currentQuestionIndex++;
+      if (currentQuestionIndex < quizData.length) {
+        showQuestion();
+      } else {
+        showResults();
+      }
+    }
+
+    function showResults() {
+  const endTime = Date.now();
+  const timeSpentSeconds = startTime ? Math.round((endTime - startTime) / 1000) : 0;
+  const resultRecord = {
+    id: String(Date.now()),
+    simuladoId: SIMULADO_ID,
+    simuladoTitle: SIMULADO_TITULO,
+    name: currentUserName,
+    score: score,
+    total: quizData.length,
+    percent: quizData.length ? (score / quizData.length) * 100 : 0,
+    timeSeconds: timeSpentSeconds,
+    timeFormatted: formatSeconds(timeSpentSeconds),
+    date: new Date().toISOString()
+  };
+  saveResult(resultRecord);
+      clearInterval(timer);
+      quizScreen.classList.add("hidden");
+      resultScreen.classList.remove("hidden");
+
+      const pct = quizData.length ? Math.round((score/quizData.length)*100) : 0;
+scoreEl.textContent = `Você acertou ${score} de ${quizData.length} questões (${pct}%). Tempo: ${formatSeconds(timeSpentSeconds)}.`;
+
+      reviewEl.innerHTML = quizData.map((q, i) => {
+        const isCorrect = userAnswers[i] === q.answer;
+        const resultClass = isCorrect ? "bg-green-100 border-green-600" : "bg-red-100 border-red-600";
+        return `
+          <div class="p-4 border rounded-lg ${resultClass}">
+            <p class="font-semibold">Q${i+1}: ${q.question}</p>
+            <p class="text-sm">Sua resposta: <span class="font-semibold">${userAnswers[i] || 'Não respondida'}</span></p>
+            <p class="text-sm">Resposta correta: <span class="font-semibold">${q.answer}</span></p>
+            <p class="text-slate-600 text-sm mt-1">${q.explanation}</p>
+          </div>
+        `;
+      }).join('');
+    }
+  </script>
+</body>
+</html>

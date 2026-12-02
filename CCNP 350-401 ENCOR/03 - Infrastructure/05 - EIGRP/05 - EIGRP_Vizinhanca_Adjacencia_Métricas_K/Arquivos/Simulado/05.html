@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Simulado de EIGRP - Estabilidade de Topologia, Route Flapping e Fórmula de Métrica EIGRP</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-50 flex items-center justify-center min-h-screen p-6">
+
+  <div class="w-full max-w-2xl bg-white shadow-lg rounded-xl p-6">
+    <div id="start-screen" class="text-center">
+      <h1 class="text-2xl font-bold mb-4">Simulado de EIGRP - Estabilidade de Topologia, Route Flapping e Fórmula de Métrica EIGRP</h1>
+      <p class="mb-6 text-slate-600">Este simulado contém 10 questões sobre  EIGRP - Estabilidade de Topologia, Route Flapping e Fórmula de Métrica EIGRP. Você terá 10 minutos para concluir.</p>
+      <div class="max-w-sm mx-auto mb-4">
+  <label for="user-name" class="block text-left text-sm font-medium text-slate-700 mb-1">Seu nome</label>
+  <input id="user-name" type="text" placeholder="Digite seu nome" class="w-full px-3 py-2 rounded-lg border" />
+</div>
+<button onclick="startQuiz()" class="px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700">Iniciar</button>
+    </div>
+
+    <div id="quiz-screen" class="hidden">
+      <div class="flex justify-between items-center mb-4">
+        <span id="timer" class="font-semibold text-slate-700">Tempo: 10:00</span>
+        <span id="question-number" class="font-semibold text-slate-700">1</span>
+      </div>
+
+      <div class="w-full bg-slate-200 rounded-full h-3 mb-6">
+        <div id="progress-bar" class="bg-blue-600 h-3 rounded-full transition-all duration-500" style="width: 0%"></div>
+      </div>
+
+      <h2 id="question-text" class="text-lg font-semibold mb-4"></h2>
+      <div id="options" class="space-y-3"></div>
+      <button id="next-btn" onclick="nextQuestion()" disabled class="mt-6 px-5 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700">Próxima Questão</button>
+    </div>
+
+    <div id="result-screen" class="hidden text-center">
+      <h2 class="text-2xl font-bold mb-4">Resultado</h2>
+      <p id="score" class="mb-4 text-lg"></p>
+      <div id="review" class="text-left space-y-4"></div>
+      <button onclick="location.reload()" class="mt-6 px-6 py-3 bg-green-600 text-white rounded-lg hover:bg-green-700">Refazer Simulado</button>
+    </div>
+  </div>
+
+  <script>
+    const quizData = [
+ {
+    "question": "Qual é o efeito de manter apenas K1 e K3 ativos por padrão na estabilidade da topologia EIGRP?",
+    "options": [
+      "Garante maior estabilidade porque Bandwidth e Delay são parâmetros estáticos, evitando recálculos constantes causados por métricas dinâmicas.",
+      "Força o roteador a recalcular todas as rotas a cada 5 segundos independentemente de mudanças na rede.",
+      "Desativa a tabela de topologia e envia rotas apenas para a Neighbor Table.",
+      "Impede o uso de balanceamento de carga entre caminhos com métricas iguais."
+    ],
+    "answer": "Garante maior estabilidade porque Bandwidth e Delay são parâmetros estáticos, evitando recálculos constantes causados por métricas dinâmicas.",
+    "explanation": "Bandwidth (K1) e Delay (K3) são atributos estáticos da interface, o que torna a métrica estável e previsível, ao contrário de métricas dinâmicas como Load e Reliability."
+  },
+  {
+    "question": "O que é route flapping e como ele pode ocorrer se métricas dinâmicas como Load (K2) ou Reliability (K4) fossem ativadas em uma rede variável?",
+    "options": [
+      "É a alternância ou oscilação repetida de rotas e caminhos devido a variações frequentes, fazendo o roteador recalcular métricas e alterar rotas continuamente.",
+      "É o envio de pacotes Hello em intervalos fixos de 5 segundos em interfaces Ethernet.",
+      "É a instalação automática de uma rota de descarte para Null0 com distância administrativa 5.",
+      "É o processo pelo qual o RTP confirma pacotes Update com números de sequência."
+    ],
+    "answer": "É a alternância ou oscilação repetida de rotas e caminhos devido a variações frequentes, fazendo o roteador recalcular métricas e alterar rotas continuamente.",
+    "explanation": "Quando parâmetros dinâmicos como Load ou Reliability mudam constantemente conforme o tráfego ou erros no enlace, o cálculo de métrica pode oscilar e provocar alternância contínua de rotas (route flapping)."
+  },
+  {
+    "question": "Qual é o multiplicador externo aplicado no cálculo da métrica clássica do EIGRP?",
+    "options": [
+      "256",
+      "100",
+      "128",
+      "88"
+    ],
+    "answer": "256",
+    "explanation": "Na fórmula clássica do EIGRP, o resultado da soma ponderada de bandwidth e delay é multiplicado por 256."
+  },
+  {
+    "question": "Na fórmula clássica padrão (K1=1, K2=0, K3=1, K4=0, K5=0), qual é a referência numérica de largura de banda utilizada na divisão da menor bandwidth em Kbps?",
+    "options": [
+      "10^7 (10.000.000 Kbps)",
+      "10^5 (100.000 Kbps)",
+      "10^9 (1.000.000.000 Kbps)",
+      "1.544 (1.544 Kbps)"
+    ],
+    "answer": "10^7 (10.000.000 Kbps)",
+    "explanation": "Na métrica clássica do EIGRP, a largura de banda de referência é 10^7 (10.000.000 Kbps), dividida pela menor largura de banda em Kbps ao longo do caminho."
+  },
+  {
+    "question": "Como o termo de largura de banda é tratado na fórmula clássica do EIGRP?",
+    "options": [
+      "Utiliza a menor largura de banda (em Kbps) ao longo do caminho e aplica divisão inteira (10^7 / menor bandwidth), descartando a parte fracionária.",
+      "Soma a largura de banda de todas as interfaces ao longo do caminho e divide por 256.",
+      "Multiplica a largura de banda da interface loopback pelo número de saltos.",
+      "Utiliza apenas a largura de banda da interface de saída mais rápida, ignorando gargalos."
+    ],
+    "answer": "Utiliza a menor largura de banda (em Kbps) ao longo do caminho e aplica divisão inteira (10^7 / menor bandwidth), descartando a parte fracionária.",
+    "explanation": "O EIGRP considera o gargalo (menor bandwidth em Kbps) do caminho e executa divisão inteira de 10^7 pela menor largura de banda antes de somar o delay e multiplicar por 256."
+  },
+  {
+    "question": "Como o componente de Delay entra na fórmula clássica de métrica do EIGRP?",
+    "options": [
+      "Como a soma acumulada dos delays das interfaces ao longo do caminho, convertida em dezenas de microssegundos (delay em microssegundos dividido por 10).",
+      "Como o menor delay encontrado entre todas as interfaces do roteador.",
+      "Dividindo o delay total por 256 antes de somar a largura de banda.",
+      "Apenas quando o valor de K5 é maior que 1."
+    ],
+    "answer": "Como a soma acumulada dos delays das interfaces ao longo do caminho, convertida em dezenas de microssegundos (delay em microssegundos dividido por 10).",
+    "explanation": "O EIGRP soma os atrasos das interfaces ao longo do trajeto e trabalha com o valor em dezenas de microssegundos na fórmula clássica."
+  },
+  {
+    "question": "Na fórmula clássica completa do EIGRP, quando K5 é igual a 0, o que acontece com o termo K5 / (Reliability + K4)?",
+    "options": [
+      "Ele é omitido da expressão (atuando como fator 1) para não zerar o cálculo da métrica.",
+      "Ele zera toda a métrica e impede a instalação de rotas na RIB.",
+      "Ele passa a valer automaticamente 256.",
+      "Ele substitui o valor de K1 pela soma de K2 e K3."
+    ],
+    "answer": "Ele é omitido da expressão (atuando como fator 1) para não zerar o cálculo da métrica.",
+    "explanation": "Quando K5 é igual a 0, o fator condicional K5 / (Reliability + K4) não é aplicado como multiplicador zero, permitindo que o cálculo prossiga normalmente."
+  },
+  {
+    "question": "Qual é o fator de escala (RIB scale) padrão associado às Wide Metrics (64 bits) no Named Mode?",
+    "options": [
+      "128",
+      "15",
+      "90",
+      "170"
+    ],
+    "answer": "128",
+    "explanation": "Nas Wide Metrics (64 bits) do EIGRP Named Mode, o fator de escala aplicado na instalação da métrica na RIB (metric rib-scale) tem valor padrão igual a 128."
+  },
+  {
+    "question": "Qual limitação da fórmula clássica de 32 bits motivou o uso de Wide Metrics de 64 bits em redes modernas?",
+    "options": [
+      "A dificuldade de diferenciar enlaces de alta velocidade (como 10 Gbps ou superiores) devido à escala limitada da divisão 10^7 / bandwidth.",
+      "A incapacidade da fórmula clássica de funcionar com endereços IPv4 privados.",
+      "O fato de a fórmula clássica não permitir mais de um roteador no mesmo Autonomous System.",
+      "A proibição de usar autenticação MD5 quando a métrica clássica está ativa."
+    ],
+    "answer": "A dificuldade de diferenciar enlaces de alta velocidade (como 10 Gbps ou superiores) devido à escala limitada da divisão 10^7 / bandwidth.",
+    "explanation": "Na métrica clássica, a referência 10^7 Kbps (10 Gbps) limita a resolução em enlaces de alta velocidade, enquanto as Wide Metrics de 64 bits ampliam a escala para redes modernas."
+  },
+  {
+    "question": "Qual é a relação entre os K-Values anunciados nos pacotes Hello e a consistência da fórmula de métrica entre vizinhos?",
+    "options": [
+      "Todos os vizinhos precisam usar os mesmos K-Values para que avaliem o custo das rotas sob a mesma regra e mantenham a adjacência.",
+      "Cada vizinho pode usar K-Values diferentes sem afetar a adjacência nem o cálculo de custo.",
+      "Os K-Values só são usados durante a troca inicial de pacotes Request e não aparecem nos Hellos.",
+      "A fórmula de métrica ignora os K-Values sempre que o Router-ID é configurado manualmente."
+    ],
+    "answer": "Todos os vizinhos precisam usar os mesmos K-Values para que avaliem o custo das rotas sob a mesma regra e mantenham a adjacência.",
+    "explanation": "Os vizinhos trocam os K-Values nos pacotes Hello e exigem igualdade para manter a adjacência e garantir consistência na avaliação de métricas dentro do domínio EIGRP."
+  }
+
+      // 👉 Adicione mais questões aqui
+    ];
+
+    // Randomiza ordem das questões
+    quizData.sort(() => Math.random() - 0.5);
+
+    let currentQuestionIndex = 0;
+    let score = 0;
+    let timer;
+    const totalTime = 10 * 60;
+    
+    // Armazena as respostas do usuário para revisão
+    let userAnswers = [];
+
+    const startScreen = document.getElementById("start-screen");
+    const quizScreen = document.getElementById("quiz-screen");
+    const resultScreen = document.getElementById("result-screen");
+    const questionTextEl = document.getElementById("question-text");
+    const optionsContainer = document.getElementById("options");
+    const nextBtn = document.getElementById("next-btn");
+    const scoreEl = document.getElementById("score");
+    const questionNumberEl = document.getElementById("question-number");
+    const timerEl = document.getElementById("timer");
+    const reviewEl = document.getElementById("review");
+
+const SIMULADO_ID = "teste01";
+const SIMULADO_TITULO = document.title || "Simulado";
+let startTime = null;
+let currentUserName = "";
+
+// Helpers para salvar resultados no LocalStorage
+function formatSeconds(s) {
+  const m = Math.floor(s / 60);
+  const r = s % 60;
+  return `${String(m).padStart(2, "0")}:${String(r).padStart(2, "0")}`;
+}
+function saveResult(record) {
+  try {
+    const raw = localStorage.getItem("simulados");
+    const arr = raw ? JSON.parse(raw) : [];
+    arr.push(record);
+    localStorage.setItem("simulados", JSON.stringify(arr));
+  } catch (e) { console.warn("Falha ao salvar resultado:", e); }
+}
+
+
+    function startQuiz() {
+  const nameInput = document.getElementById("user-name");
+  const nameVal = (nameInput?.value || "").trim();
+  if (!nameVal) { alert("Por favor, informe seu nome antes de iniciar."); return; }
+  currentUserName = nameVal;
+  startTime = Date.now();
+      startScreen.classList.add("hidden");
+      quizScreen.classList.remove("hidden");
+      showQuestion();
+      startTimer();
+    }
+
+    function startTimer() {
+      let timeLeft = totalTime;
+      timer = setInterval(() => {
+        const minutes = Math.floor(timeLeft / 60);
+        const seconds = timeLeft % 60;
+        timerEl.textContent = `Tempo: ${minutes}:${seconds < 10 ? "0" : ""}${seconds}`;
+        if (timeLeft-- <= 0) {
+          clearInterval(timer);
+          showResults();
+        }
+      }, 1000);
+    }
+
+    function updateProgressBar() {
+      const progress = ((currentQuestionIndex + 1) / quizData.length) * 100;
+      document.getElementById('progress-bar').style.width = `${progress}%`;
+    }
+
+    function showQuestion() {
+      const q = quizData[currentQuestionIndex];
+      questionNumberEl.textContent = `${currentQuestionIndex+1}/${quizData.length}`;
+      questionTextEl.textContent = q.question;
+      optionsContainer.innerHTML = '';
+
+      const shuffled = [...q.options].sort(() => Math.random() - 0.5);
+      shuffled.forEach(opt => {
+        const b = document.createElement("button");
+        b.textContent = opt;
+        b.classList.add("quiz-option","w-full","text-left","p-4","border-2","rounded-lg","transition-colors","duration-200","hover:bg-blue-100","hover:border-blue-400");
+        b.onclick = () => selectOption(b, opt);
+        optionsContainer.appendChild(b);
+      });
+
+      nextBtn.textContent = currentQuestionIndex === quizData.length - 1 ? "Ver Resultados" : "Próxima Questão";
+      nextBtn.disabled = true;
+
+      updateProgressBar();
+    }
+
+    function selectOption(button, selected) {
+      const q = quizData[currentQuestionIndex];
+      const buttons = document.querySelectorAll(".quiz-option");
+
+      buttons.forEach(b => b.disabled = true);
+
+      // Armazena a resposta do usuário para a revisão
+      userAnswers[currentQuestionIndex] = selected;
+
+      if (selected === q.answer) {
+        button.classList.add("bg-green-200","border-green-600");
+        score++;
+      } else {
+        button.classList.add("bg-red-200","border-red-600");
+        buttons.forEach(b => {
+          if (b.textContent === q.answer) b.classList.add("bg-green-200","border-green-600");
+        });
+      }
+
+      nextBtn.disabled = false;
+    }
+
+    function nextQuestion() {
+      currentQuestionIndex++;
+      if (currentQuestionIndex < quizData.length) {
+        showQuestion();
+      } else {
+        showResults();
+      }
+    }
+
+    function showResults() {
+  const endTime = Date.now();
+  const timeSpentSeconds = startTime ? Math.round((endTime - startTime) / 1000) : 0;
+  const resultRecord = {
+    id: String(Date.now()),
+    simuladoId: SIMULADO_ID,
+    simuladoTitle: SIMULADO_TITULO,
+    name: currentUserName,
+    score: score,
+    total: quizData.length,
+    percent: quizData.length ? (score / quizData.length) * 100 : 0,
+    timeSeconds: timeSpentSeconds,
+    timeFormatted: formatSeconds(timeSpentSeconds),
+    date: new Date().toISOString()
+  };
+  saveResult(resultRecord);
+      clearInterval(timer);
+      quizScreen.classList.add("hidden");
+      resultScreen.classList.remove("hidden");
+
+      const pct = quizData.length ? Math.round((score/quizData.length)*100) : 0;
+scoreEl.textContent = `Você acertou ${score} de ${quizData.length} questões (${pct}%). Tempo: ${formatSeconds(timeSpentSeconds)}.`;
+
+      reviewEl.innerHTML = quizData.map((q, i) => {
+        const isCorrect = userAnswers[i] === q.answer;
+        const resultClass = isCorrect ? "bg-green-100 border-green-600" : "bg-red-100 border-red-600";
+        return `
+          <div class="p-4 border rounded-lg ${resultClass}">
+            <p class="font-semibold">Q${i+1}: ${q.question}</p>
+            <p class="text-sm">Sua resposta: <span class="font-semibold">${userAnswers[i] || 'Não respondida'}</span></p>
+            <p class="text-sm">Resposta correta: <span class="font-semibold">${q.answer}</span></p>
+            <p class="text-slate-600 text-sm mt-1">${q.explanation}</p>
+          </div>
+        `;
+      }).join('');
+    }
+  </script>
+</body>
+</html>

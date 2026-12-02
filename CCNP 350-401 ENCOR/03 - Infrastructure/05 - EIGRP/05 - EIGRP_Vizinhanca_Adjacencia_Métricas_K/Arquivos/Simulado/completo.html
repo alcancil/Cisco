@@ -1,0 +1,766 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Simulado de Fundamentos de EIGRP Pate 03</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-50 flex items-center justify-center min-h-screen p-6">
+
+  <div class="w-full max-w-2xl bg-white shadow-lg rounded-xl p-6">
+    <div id="start-screen" class="text-center">
+      <h1 class="text-2xl font-bold mb-4">Simulado de Fundamentos de EIGRP Parte 03</h1>
+      <p class="mb-6 text-slate-600">Este simulado contém 50 questões sobre Simulado de Fundamentos de EIGRP Parte 03. Você terá 75 minutos para concluir.</p>
+      <div class="max-w-sm mx-auto mb-4">
+  <label for="user-name" class="block text-left text-sm font-medium text-slate-700 mb-1">Seu nome</label>
+  <input id="user-name" type="text" placeholder="Digite seu nome" class="w-full px-3 py-2 rounded-lg border" />
+</div>
+<button onclick="startQuiz()" class="px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700">Iniciar</button>
+    </div>
+
+    <div id="quiz-screen" class="hidden">
+      <div class="flex justify-between items-center mb-4">
+        <span id="timer" class="font-semibold text-slate-700">Tempo: 75:00</span>
+        <span id="question-number" class="font-semibold text-slate-700">1</span>
+      </div>
+
+      <div class="w-full bg-slate-200 rounded-full h-3 mb-6">
+        <div id="progress-bar" class="bg-blue-600 h-3 rounded-full transition-all duration-500" style="width: 0%"></div>
+      </div>
+
+      <h2 id="question-text" class="text-lg font-semibold mb-4"></h2>
+      <div id="options" class="space-y-3"></div>
+      <button id="next-btn" onclick="nextQuestion()" disabled class="mt-6 px-5 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700">Próxima Questão</button>
+    </div>
+
+    <div id="result-screen" class="hidden text-center">
+      <h2 class="text-2xl font-bold mb-4">Resultado</h2>
+      <p id="score" class="mb-4 text-lg"></p>
+      <div id="review" class="text-left space-y-4"></div>
+      <button onclick="location.reload()" class="mt-6 px-6 py-3 bg-green-600 text-white rounded-lg hover:bg-green-700">Refazer Simulado</button>
+    </div>
+  </div>
+
+  <script>
+    const quizData = [
+  {
+    "question": "Qual é a diferença conceitual entre vizinhança (neighbor relationship) e adjacência (neighbor adjacency) em protocolos de roteamento como o EIGRP?",
+    "options": [
+      "A vizinhança refere-se à descoberta e ao alcance mútuo no enlace via pacotes Hello, enquanto a adjacência envolve a validação de parâmetros compatíveis para troca e sincronização de atualizações de roteamento.",
+      "A adjacência ocorre antes da descoberta de vizinhos e dispensa a troca de pacotes Hello.",
+      "Vizinhança aplica-se apenas ao IPv6 e adjacência aplica-se apenas ao IPv4.",
+      "Não há diferença; os dois termos indicam exclusivamente a instalação de rotas na RIB."
+    ],
+    "answer": "A vizinhança refere-se à descoberta e ao alcance mútuo no enlace via pacotes Hello, enquanto a adjacência envolve a validação de parâmetros compatíveis para troca e sincronização de atualizações de roteamento.",
+    "explanation": "A vizinhança marca a descoberta e o reconhecimento mútuo no segmento, enquanto a adjacência consolida a relação válida para troca e sincronização de informações de roteamento."
+  },
+  {
+    "question": "Em relação à sequência de formação de vizinhança e adjacência, qual afirmação está correta?",
+    "options": [
+      "Para ser adjacente, um roteador precisa ser descoberto como vizinho primeiro, mas receber Hellos no enlace não garante adjacência se houver divergência nos parâmetros obrigatórios.",
+      "Um roteador pode formar adjacência e trocar Updates sem antes ser descoberto como vizinho.",
+      "Todo roteador vizinho é obrigatoriamente adjacente em qualquer protocolo e topologia.",
+      "A adjacência ocorre apenas quando os timers de Hello e Hold Time são idênticos."
+    ],
+    "answer": "Para ser adjacente, um roteador precisa ser descoberto como vizinho primeiro, mas receber Hellos no enlace não garante adjacência se houver divergência nos parâmetros obrigatórios.",
+    "explanation": "A descoberta como vizinho é pré-requisito da adjacência; porém, divergências em parâmetros obrigatórios como AS, K-values, sub-rede ou autenticação impedem a adjacência mesmo com troca de Hellos."
+  },
+  {
+    "question": "Qual endereço multicast IPv4 o EIGRP utiliza para enviar pacotes Hello durante a descoberta de vizinhos?",
+    "options": [
+      "224.0.0.10",
+      "224.0.0.5",
+      "224.0.0.6",
+      "255.255.255.255"
+    ],
+    "answer": "224.0.0.10",
+    "explanation": "No EIGRP IPv4, os pacotes Hello são enviados para o endereço multicast reservado 224.0.0.10 (e FF02::A em IPv6)."
+  },
+  {
+    "question": "Como a descoberta de vizinhos EIGRP ocorre em interfaces configuradas com IPv6?",
+    "options": [
+      "Por meio de endereços Link-Local (FE80::/10) e multicast FF02::A, sem exigir que os endereços Global Unicast estejam no mesmo prefixo.",
+      "Exclusivamente por endereços Global Unicast na mesma sub-rede /64 e broadcast IPv6.",
+      "Apenas após a configuração manual do comando network com wildcard mask IPv6.",
+      "Somente via sessões unicast TCP na porta 88."
+    ],
+    "answer": "Por meio de endereços Link-Local (FE80::/10) e multicast FF02::A, sem exigir que os endereços Global Unicast estejam no mesmo prefixo.",
+    "explanation": "No EIGRP para IPv6, a formação de vizinhança e a troca de mensagens ocorrem sobre endereços Link-Local (FE80::/10) usando o grupo multicast FF02::A."
+  },
+  {
+    "question": "O que acontece quando dois roteadores EIGRP recebem pacotes Hello um do outro no enlace, mas possuem números de Autonomous System (AS) diferentes?",
+    "options": [
+      "A adjacência não é formada e não há troca de rotas entre eles, pois pertencem a domínios EIGRP distintos.",
+      "Eles formam adjacência normalmente e redistribuem rotas automaticamente entre os dois AS.",
+      "O roteador com menor AS ajusta automaticamente o seu processo para igualar ao vizinho.",
+      "A adjacência sobe, mas apenas para rotas sumarizadas com AD 5."
+    ],
+    "answer": "A adjacência não é formada e não há troca de rotas entre eles, pois pertencem a domínios EIGRP distintos.",
+    "explanation": "O número de Autonomous System identifica o domínio administrativo do EIGRP; vizinhos precisam ter o mesmo AS para formar adjacência."
+  },
+  {
+    "question": "Em IPv4, qual é o efeito de configurar dois roteadores conectados na mesma interface EIGRP com endereços IP primários em sub-redes diferentes?",
+    "options": [
+      "A adjacência não se forma e o roteador registra falha de sub-rede comum (not on common subnet).",
+      "A adjacência sobe normalmente porque o EIGRP usa apenas endereços Link-Local no IPv4.",
+      "O roteador converte automaticamente a máscara da interface para /30 e estabelece a adjacência.",
+      "Apenas os pacotes Hello são descartados, mas os Updates são aceitos."
+    ],
+    "answer": "A adjacência não se forma e o roteador registra falha de sub-rede comum (not on common subnet).",
+    "explanation": "Em IPv4, o endereço de origem do pacote Hello deve pertencer à mesma sub-rede primária da interface receptora para que a adjacência seja estabelecida."
+  },
+  {
+    "question": "Qual é o impacto de configurar passive-interface em uma interface habilitada no EIGRP?",
+    "options": [
+      "Impede o envio e o recebimento de pacotes Hello na interface, bloqueando a formação de vizinhança nela.",
+      "Desativa o roteamento IP na interface e remove o prefixo da tabela de topologia.",
+      "Força o envio de pacotes Hello a cada 1 segundo apenas via unicast.",
+      "Altera a distância administrativa das rotas aprendidas na interface de 90 para 170."
+    ],
+    "answer": "Impede o envio e o recebimento de pacotes Hello na interface, bloqueando a formação de vizinhança nela.",
+    "explanation": "Uma interface passiva não envia nem aceita pacotes Hello do EIGRP, impedindo a descoberta de vizinhos e a formação de adjacência naquele enlace."
+  },
+  {
+    "question": "Qual é a regra do EIGRP em relação aos timers de Hello e Hold Time entre dois roteadores vizinhos?",
+    "options": [
+      "O EIGRP não exige que os timers sejam idênticos entre vizinhos, pois cada roteador anuncia seu próprio Hold Time dentro do pacote Hello.",
+      "A adjacência só se forma se o Hello Timer e o Hold Time forem exatamente iguais nos dois roteadores.",
+      "O Hold Time é sempre fixado em 5 segundos independentemente do valor configurado na interface.",
+      "Timers diferentes bloqueiam a troca de pacotes Update mesmo após a adjacência formada."
+    ],
+    "answer": "O EIGRP não exige que os timers sejam idênticos entre vizinhos, pois cada roteador anuncia seu próprio Hold Time dentro do pacote Hello.",
+    "explanation": "Cada roteador informa no próprio Hello qual Hold Time o vizinho deve usar para detectá-lo inativo, permitindo timers distintos entre pares sem impedir a adjacência."
+  },
+  {
+    "question": "O que ocorre se dois roteadores EIGRP adjacentes tiverem o mesmo Router-ID configurado?",
+    "options": [
+      "A adjacência se forma normalmente, mas pode haver problemas com rotas externas redistribuídas devido ao uso do Router-ID no controle de loops externos.",
+      "A adjacência é imediatamente derrubada com erro de Router-ID mismatch na Neighbor Table.",
+      "O roteador com maior endereço IP desliga o processo EIGRP automaticamente.",
+      "Os pacotes Hello passam a ser enviados apenas em broadcast."
+    ],
+    "answer": "A adjacência se forma normalmente, mas pode haver problemas com rotas externas redistribuídas devido ao uso do Router-ID no controle de loops externos.",
+    "explanation": "Ao contrário de protocolos que bloqueiam adjacência por Router-ID duplicado, no EIGRP a adjacência ocorre, mas a duplicação afeta o tratamento de rotas externas."
+  },
+  {
+    "question": "Após a formação da vizinhança e a validação dos parâmetros obrigatórios no EIGRP, como ocorre a troca inicial de informações de roteamento?",
+    "options": [
+      "Os vizinhos trocam suas informações de roteamento por meio de pacotes Update confiáveis (RTP), que exigem confirmação ACK.",
+      "Os vizinhos enviam tabelas completas via broadcast a cada 30 segundos sem confirmação RTP.",
+      "A troca de rotas ocorre apenas dentro de pacotes Hello com número de acknowledgment igual a zero.",
+      "Apenas o roteador com maior Router-ID envia Updates, sem necessidade de confirmação."
+    ],
+    "answer": "Os vizinhos trocam suas informações de roteamento por meio de pacotes Update confiáveis (RTP), que exigem confirmação ACK.",
+    "explanation": "Estabelecida a relação de vizinhança, os roteadores trocam rotas via pacotes Update gerenciados pelo RTP de forma confiável, com confirmação ACK."
+  },
+{
+    "question": "Quais são os quatro requisitos obrigatórios que precisam coincidir para que dois roteadores estabeleçam adjacência EIGRP?",
+    "options": [
+      "Mesmo número de Autonomous System (AS), mesmos K-Values, sub-rede comum em IPv4 (ou Link-Local válido em IPv6) e autenticação compatível quando ativa.",
+      "Mesmo Router-ID, mesmo Hello Timer, mesmo Hold Time e mesma interface física.",
+      "Mesma área OSPF, mesmo process ID, mesma máscara /30 e autenticação SHA-512 obrigatória.",
+      "Mesmo número de AS, mesma tabela de roteamento estática, mesmo variance e mesmo MTU de 9000 bytes."
+    ],
+    "answer": "Mesmo número de Autonomous System (AS), mesmos K-Values, sub-rede comum em IPv4 (ou Link-Local válido em IPv6) e autenticação compatível quando ativa.",
+    "explanation": "A formação de adjacência EIGRP exige igualdade de AS Number, K-Values, compatibilidade de sub-rede primária em IPv4 (ou Link-Local em IPv6) e parâmetros de autenticação quando configurada."
+  },
+  {
+    "question": "Qual é a consequência direta de haver divergência nos K-Values (K1 a K5) entre dois roteadores EIGRP vizinhos?",
+    "options": [
+      "A adjacência é impedida ou derrubada imediatamente, com registro de K-value mismatch.",
+      "A adjacência permanece ativa e o roteador com menor métrica ajusta os K-values do vizinho.",
+      "Apenas as rotas internas são bloqueadas, enquanto rotas externas continuam sendo trocadas.",
+      "O roteador passa a enviar pacotes Hello apenas via broadcast 255.255.255.255."
+    ],
+    "answer": "A adjacência é impedida ou derrubada imediatamente, com registro de K-value mismatch.",
+    "explanation": "Os K-values devem ser idênticos entre os vizinhos no pacote Hello; qualquer diferença impede ou encerra a adjacência por K-value mismatch."
+  },
+  {
+    "question": "Em redes IPv6, qual requisito de endereçamento é fundamental para que roteadores EIGRP formem adjacência no enlace?",
+    "options": [
+      "Possuir endereço Link-Local (FE80::/10) ativo e válido no enlace, sem exigir que os endereços Global Unicast estejam no mesmo prefixo.",
+      "Ter obrigatoriamente endereços Global Unicast na mesma sub-rede /64 sem endereço Link-Local.",
+      "Configurar o comando network com wildcard mask IPv6 dentro do processo EIGRP.",
+      "Utilizar o endereço multicast 224.0.0.10 em vez de FF02::A."
+    ],
+    "answer": "Possuir endereço Link-Local (FE80::/10) ativo e válido no enlace, sem exigir que os endereços Global Unicast estejam no mesmo prefixo.",
+    "explanation": "No EIGRP IPv6, os vizinhos se comunicam por endereços Link-Local (FE80::/10) via FF02::A, não dependendo de prefixos globais na mesma sub-rede para formar adjacência."
+  },
+  {
+    "question": "O que ocorre se um roteador EIGRP exigir autenticação e o vizinho não possuir a mesma configuração de modo criptográfico, chave ou key ID?",
+    "options": [
+      "A adjacência não se forma e ocorre falha de autenticação entre os pares.",
+      "A adjacência sobe em modo não autenticado apenas para pacotes Hello.",
+      "O roteador ignora a falha de chave se ambos estiverem no mesmo Autonomous System.",
+      "A autenticação é desativada automaticamente após o expirar do Hold Time."
+    ],
+    "answer": "A adjacência não se forma e ocorre falha de autenticação entre os pares.",
+    "explanation": "Quando a autenticação está ativa, o vizinho precisa corresponder ao modo, à key chain / key ID e à chave configurada para que a adjacência seja estabelecida."
+  },
+  {
+    "question": "Qual log típico do Cisco IOS indica que um vizinho EIGRP caiu ou não manteve adjacência por diferença nos pesos de métrica?",
+    "options": [
+      "%DUAL-5-NBRCHANGE: ... Neighbor ... is down: K-value mismatch",
+      "%OSPF-5-ADJCHG: Process 1, Nbr ... from LOADING to FULL",
+      "%BGP-5-ADJCHANGE: neighbor ... Down Hold Timer expired",
+      "%STP-6-PORTBLOCK: Port ... blocking"
+    ],
+    "answer": "%DUAL-5-NBRCHANGE: ... Neighbor ... is down: K-value mismatch",
+    "explanation": "Quando os coeficientes K1 a K5 divergem entre os pares, o EIGRP registra a mudança de estado da vizinhança indicando K-value mismatch."
+  },
+  {
+    "question": "Em IPv4, o que significa a mensagem de falha de adjacência not on common subnet?",
+    "options": [
+      "O endereço IP de origem do pacote Hello não pertence à mesma sub-rede primária da interface receptora.",
+      "O roteador vizinho está usando um Autonomous System maior que 65535.",
+      "A interface está configurada com autenticação HMAC-SHA-256 em vez de MD5.",
+      "O Hold Time configurado localmente é maior que o Hello Timer do vizinho."
+    ],
+    "answer": "O endereço IP de origem do pacote Hello não pertence à mesma sub-rede primária da interface receptora.",
+    "explanation": "Em IPv4, o EIGRP exige que o endereço IP primário do vizinho esteja na mesma sub-rede da interface que recebe o Hello; caso contrário, ocorre not on common subnet."
+  },
+  {
+    "question": "Qual é o papel do número de Autonomous System (AS) na formação de adjacência EIGRP?",
+    "options": [
+      "Define o domínio administrativo do EIGRP e exige que os roteadores vizinhos usem o mesmo número de AS para formar adjacência e trocar rotas.",
+      "Identifica globalmente a organização na internet pública da mesma forma que o ASN do BGP.",
+      "Determina o multiplicador de variance usado no balanceamento desigual.",
+      "Substitui a necessidade de configurar o comando network em IPv4."
+    ],
+    "answer": "Define o domínio administrativo do EIGRP e exige que os roteadores vizinhos usem o mesmo número de AS para formar adjacência e trocar rotas.",
+    "explanation": "No EIGRP, o número de AS delimita o domínio interno do protocolo; processos com AS diferentes permanecem isolados e não formam adjacência entre si."
+  },
+  {
+    "question": "Quais modos de autenticação são mencionados no material para proteger a troca de mensagens no EIGRP?",
+    "options": [
+      "MD5 (no Classic Mode) e MD5 ou HMAC-SHA-256 (no Named Mode).",
+      "Apenas plaintext (texto claro) e WEP.",
+      "Somente IPSec ESP em modo túnel obrigatório.",
+      "Apenas RADIUS sem uso de key chain."
+    ],
+    "answer": "MD5 (no Classic Mode) e MD5 ou HMAC-SHA-256 (no Named Mode).",
+    "explanation": "O material destaca o uso de autenticação com key chain utilizando MD5 no Classic Mode e MD5 ou HMAC-SHA-256 no Named Mode."
+  },
+  {
+    "question": "Por que dois roteadores com o mesmo número de AS ainda podem falhar ao estabelecer adjacência EIGRP no mesmo enlace?",
+    "options": [
+      "Porque o mesmo AS é apenas um dos requisitos; divergências em K-values, sub-rede primária (IPv4) ou autenticação também bloqueiam a adjacência.",
+      "Porque o EIGRP proíbe mais de uma adjacência por roteador dentro do mesmo AS.",
+      "Porque o comando router eigrp não envia pacotes Hello no mesmo AS.",
+      "Porque o AS só é validado após a troca de rotas estáticas."
+    ],
+    "answer": "Porque o mesmo AS é apenas um dos requisitos; divergências em K-values, sub-rede primária (IPv4) ou autenticação também bloqueiam a adjacência.",
+    "explanation": "Ter o mesmo AS é necessário, mas não suficiente: K-values, sub-rede comum em IPv4 (ou Link-Local em IPv6) e autenticação também devem ser compatíveis."
+  },
+  {
+    "question": "Qual é a relação entre o pacote Hello e a validação dos parâmetros obrigatórios de adjacência no EIGRP?",
+    "options": [
+      "Os pacotes Hello carregam e permitem validar parâmetros como AS e K-values entre os roteadores no enlace antes de consolidar a adjacência e trocar Updates.",
+      "Os pacotes Hello não contêm informações de AS ou K-values e servem apenas para encaminhar dados de usuários.",
+      "A validação de AS e K-values ocorre somente após o Hold Time expirar.",
+      "Os pacotes Hello são enviados apenas depois que a tabela de roteamento já está convergida."
+    ],
+    "answer": "Os pacotes Hello carregam e permitem validar parâmetros como AS e K-values entre os roteadores no enlace antes de consolidar a adjacência e trocar Updates.",
+    "explanation": "Durante a descoberta e troca de Hellos, os roteadores verificam os parâmetros obrigatórios no enlace para estabelecer a adjacência e iniciar a troca confiável de Updates."
+  },
+ {
+    "question": "Qual é o comportamento do EIGRP quando dois roteadores vizinhos possuem Hello Timer e Hold Time configurados com valores diferentes?",
+    "options": [
+      "A adjacência forma normalmente, pois o EIGRP não exige timers idênticos e cada roteador anuncia seu próprio Hold Time no pacote Hello.",
+      "A adjacência é bloqueada imediatamente e o roteador registra o erro asymmetric timer mismatch.",
+      "Os roteadores negociam automaticamente o menor Hello Timer para igualar os dois lados.",
+      "Apenas pacotes Unicast passam a ser aceitos após a formação da adjacência."
+    ],
+    "answer": "A adjacência forma normalmente, pois o EIGRP não exige timers idênticos e cada roteador anuncia seu próprio Hold Time no pacote Hello.",
+    "explanation": "Diferente de protocolos que exigem igualdade de timers, o EIGRP não bloqueia a adjacência por timers diferentes, pois cada vizinho informa no próprio Hello qual Hold Time deve ser usado."
+  },
+  {
+    "question": "No cenário em que R1 usa timers padrão (5s / 15s) e R2 usa 10s / 30s na interface de conexão, qual Hold Time cada roteador utiliza para monitorar o outro?",
+    "options": [
+      "R2 aguarda 15s por Hellos de R1 e R1 aguarda 30s por Hellos de R2.",
+      "Ambos aguardam exatamente 15s, ignorando a configuração de R2.",
+      "Ambos aguardam exatamente 30s, ignorando a configuração de R1.",
+      "A adjacência não sobe porque 10s é diferente de 5s."
+    ],
+    "answer": "R2 aguarda 15s por Hellos de R1 e R1 aguarda 30s por Hellos de R2.",
+    "explanation": "Cada roteador anuncia no seu próprio Hello o Hold Time que o vizinho deve aplicar para considerá-lo ativo, resultando em 15s para R1 e 30s para R2."
+  },
+  {
+    "question": "Qual risco operacional ocorre se um administrador configura um Hold Time local menor que o Hello Interval do roteador vizinho?",
+    "options": [
+      "Pode ocorrer queda e restabelecimento repetido da adjacência (flapping) por expiração do Hold Time antes da chegada do próximo Hello.",
+      "O roteador vizinho altera automaticamente o seu Hello Interval para metade do Hold Time local.",
+      "A tabela de topologia passa a operar em modo Active permanentemente.",
+      "O número de Autonomous System é redefinido para 1."
+    ],
+    "answer": "Pode ocorrer queda e restabelecimento repetido da adjacência (flapping) por expiração do Hold Time antes da chegada do próximo Hello.",
+    "explanation": "Se o Hold Time configurado for menor que o intervalo de envio de Hellos do par, o temporizador pode expirar antes de chegar o próximo Hello, provocando instabilidade e flapping."
+  },
+  {
+    "question": "Qual é o impacto de dois roteadores EIGRP possuírem o mesmo Router-ID configurado em relação à formação de adjacência entre eles?",
+    "options": [
+      "A adjacência forma normalmente, pois o EIGRP não impede a formação de adjacência apenas por Router-ID duplicado.",
+      "A adjacência é imediatamente encerrada com erro de duplicate Router-ID.",
+      "O roteador com menor IP bloqueia todos os pacotes Hello vindos do outro roteador.",
+      "A vizinhança ocorre apenas se ambos estiverem no Named Mode."
+    ],
+    "answer": "A adjacência forma normalmente, pois o EIGRP não impede a formação de adjacência apenas por Router-ID duplicado.",
+    "explanation": "No EIGRP, Router-ID duplicado não impede que os roteadores formem adjacência entre si, ao contrário do que ocorre em protocolos que bloqueiam a relação por esse motivo."
+  },
+  {
+    "question": "Em qual tipo de rota a duplicação de Router-ID no EIGRP costuma causar problemas práticos?",
+    "options": [
+      "Em rotas externas redistribuídas, que podem ser ignoradas ou descartadas devido ao mecanismo de prevenção de loops externos baseado no Router-ID.",
+      "Apenas em rotas estáticas configuradas com AD 1.",
+      "Exclusivamente em rotas sumarizadas apontadas para Null0 com AD 5.",
+      "Apenas em rotas conectadas diretamente em interfaces loopback."
+    ],
+    "answer": "Em rotas externas redistribuídas, que podem ser ignoradas ou descartadas devido ao mecanismo de prevenção de loops externos baseado no Router-ID.",
+    "explanation": "O EIGRP utiliza o Router-ID para evitar loops em rotas externas; quando há Router-ID duplicado, rotas externas originadas podem ser descartadas pelo vizinho."
+  },
+  {
+    "question": "Qual é o efeito de configurar passive-interface no enlace entre dois roteadores EIGRP que deveriam formar adjacência?",
+    "options": [
+      "Nenhum pacote Hello é enviado ou recebido na interface, impedindo a descoberta de vizinhos e a formação de adjacência.",
+      "A adjacência forma via unicast na porta 88, mas sem troca de Updates.",
+      "O roteador envia Hellos apenas a cada 180 segundos no endereço 224.0.0.10.",
+      "A adjacência sobe, mas as rotas recebidas ganham distância administrativa 170."
+    ],
+    "answer": "Nenhum pacote Hello é enviado ou recebido na interface, impedindo a descoberta de vizinhos e a formação de adjacência.",
+    "explanation": "A configuração passive-interface suprime a troca de pacotes Hello na interface, bloqueando a descoberta de vizinhos e a adjacência no enlace."
+  },
+  {
+    "question": "Qual é a diferença entre uma falha de descoberta de vizinho e uma falha de adjacência quando os Hellos chegam ao enlace?",
+    "options": [
+      "Na falha de descoberta os Hellos não alcançam ou não são processados no enlace; quando os Hellos chegam mas falham parâmetros obrigatórios (AS, K-values, sub-rede ou autenticação), a adjacência é recusada.",
+      "Não há diferença; qualquer falha de comunicação no EIGRP é sempre ausência de pacote Hello.",
+      "Se o pacote Hello chega ao roteador, a adjacência é sempre obrigatória mesmo com K-values diferentes.",
+      "A falha de adjacência ocorre apenas quando o cabo físico está desconectado."
+    ],
+    "answer": "Na falha de descoberta os Hellos não alcançam ou não são processados no enlace; quando os Hellos chegam mas falham parâmetros obrigatórios (AS, K-values, sub-rede ou autenticação), a adjacência é recusada.",
+    "explanation": "Receber Hellos no enlace não garante adjacência: se AS, K-values, sub-rede comum (IPv4) ou autenticação divergirem, o roteador recusa a adjacência e não troca rotas."
+  },
+  {
+    "question": "Quais são os valores padrão de Hello Timer e Hold Time em interfaces de alta velocidade no EIGRP?",
+    "options": [
+      "Hello Timer de 5 segundos e Hold Time de 15 segundos.",
+      "Hello Timer de 10 segundos e Hold Time de 40 segundos.",
+      "Hello Timer de 60 segundos e Hold Time de 180 segundos.",
+      "Hello Timer de 30 segundos e Hold Time de 90 segundos."
+    ],
+    "answer": "Hello Timer de 5 segundos e Hold Time de 15 segundos.",
+    "explanation": "Em interfaces de alta velocidade, o padrão do EIGRP é Hello Timer de 5 segundos e Hold Time de 15 segundos (3 vezes o Hello), enquanto enlaces T1 ou inferiores usam 60s e 180s."
+  },
+  {
+    "question": "Quais são os valores padrão de Hello Timer e Hold Time em enlaces lentos (T1 ou inferiores) no EIGRP?",
+    "options": [
+      "Hello Timer de 60 segundos e Hold Time de 180 segundos.",
+      "Hello Timer de 5 segundos e Hold Time de 15 segundos.",
+      "Hello Timer de 1 segundo e Hold Time de 3 segundos.",
+      "Hello Timer de 15 segundos e Hold Time de 45 segundos."
+    ],
+    "answer": "Hello Timer de 60 segundos e Hold Time de 180 segundos.",
+    "explanation": "Para enlaces de velocidade igual ou inferior a T1 (1.544 Mbps), o EIGRP utiliza por padrão Hello Timer de 60 segundos e Hold Time de 180 segundos."
+  },
+  {
+    "question": "Qual afirmação resume corretamente as pegadinhas clássicas de prova envolvendo Timers e Router-ID no EIGRP?",
+    "options": [
+      "Timers diferentes não impedem a adjacência e Router-ID duplicado não impede a adjacência, mas afeta rotas externas redistribuídas.",
+      "Timers diferentes sempre derrubam a adjacência e Router-ID duplicado impede qualquer troca de Hellos.",
+      "Router-ID duplicado exige mesmo Hello Timer para formar adjacência em IPv4.",
+      "Timers assimétricos só funcionam se o Router-ID for igual a 0.0.0.0."
+    ],
+    "answer": "Timers diferentes não impedem a adjacência e Router-ID duplicado não impede a adjacência, mas afeta rotas externas redistribuídas.",
+    "explanation": "Ao contrário de suposições comuns em prova, nem timers diferentes nem Router-ID duplicado bloqueiam a adjacência no EIGRP, sendo que Router-ID duplicado impacta o tratamento de rotas externas."
+  },
+  {
+    "question": "Quais são os valores padrão dos coeficientes K1 a K5 na configuração inicial do EIGRP em um roteador Cisco?",
+    "options": [
+      "K1 = 1, K2 = 0, K3 = 1, K4 = 0 e K5 = 0.",
+      "K1 = 1, K2 = 1, K3 = 1, K4 = 1 e K5 = 1.",
+      "K1 = 0, K2 = 1, K3 = 0, K4 = 1 e K5 = 1.",
+      "K1 = 5, K2 = 4, K3 = 3, K4 = 2 e K5 = 1."
+    ],
+    "answer": "K1 = 1, K2 = 0, K3 = 1, K4 = 0 e K5 = 0.",
+    "explanation": "Por padrão, o EIGRP ativa apenas K1 (Bandwidth) e K3 (Delay) com valor 1, mantendo K2, K4 e K5 iguais a 0."
+  },
+  {
+    "question": "Qual parâmetro de rede o coeficiente K1 representa no cálculo de métrica do EIGRP?",
+    "options": [
+      "Bandwidth (largura de banda, considerando a menor banda ao longo do caminho).",
+      "Delay (atraso acumulado das interfaces de saída).",
+      "Load (carga dinâmica atual da interface).",
+      "Reliability (confiabilidade histórica do enlace)."
+    ],
+    "answer": "Bandwidth (largura de banda, considerando a menor banda ao longo do caminho).",
+    "explanation": "O coeficiente K1 pondera a largura de banda, avaliando o gargalo (menor bandwidth em Kbps) encontrado ao longo do trajeto até o destino."
+  },
+  {
+    "question": "Qual parâmetro de rede o coeficiente K3 representa na fórmula de métrica do EIGRP?",
+    "options": [
+      "Delay (soma acumulada dos atrasos das interfaces ao longo do caminho).",
+      "Bandwidth (largura de banda do enlace mais lento).",
+      "Load (taxa de utilização do enlace).",
+      "Autonomous System (número do domínio EIGRP)."
+    ],
+    "answer": "Delay (soma acumulada dos atrasos das interfaces ao longo do caminho).",
+    "explanation": "O coeficiente K3 pondera o delay acumulado das interfaces de saída ao longo do caminho até a rede de destino."
+  },
+  {
+    "question": "Por que apenas K1 e K3 vêm habilitados por padrão, enquanto K2 (Load) e K4 (Reliability) permanecem desativados?",
+    "options": [
+      "Porque Bandwidth e Delay são atributos estáticos e previsíveis, enquanto Load e Reliability variam dinamicamente e podem causar instabilidade e route flapping.",
+      "Porque o EIGRP não consegue ler informações de largura de banda e atraso sem ativar K2 e K4.",
+      "Porque Load e Reliability funcionam apenas em protocolos link-state como o OSPF.",
+      "Porque K1 e K3 só funcionam em enlaces seriais de até 1.544 Mbps."
+    ],
+    "answer": "Porque Bandwidth e Delay são atributos estáticos e previsíveis, enquanto Load e Reliability variam dinamicamente e podem causar instabilidade e route flapping.",
+    "explanation": "Manter apenas K1 e K3 ativos evita recálculos frequentes e oscilações de rota (route flapping) provocadas por variações dinâmicas de carga (K2) e confiabilidade (K4)."
+  },
+  {
+    "question": "Qual é o papel do coeficiente K2 na métrica do EIGRP?",
+    "options": [
+      "Ponderar a carga (Load) do enlace na fórmula de cálculo quando habilitado.",
+      "Definir o número de saltos máximos permitido até 255.",
+      "Substituir o endereço multicast 224.0.0.10 por unicast.",
+      "Controlar o tempo de espera do Active Timer em 3 minutos."
+    ],
+    "answer": "Ponderar a carga (Load) do enlace na fórmula de cálculo quando habilitado.",
+    "explanation": "O coeficiente K2 está associado ao parâmetro Load (carga do enlace, de 1 a 255) e vem desativado (0) por padrão."
+  },
+  {
+    "question": "Como o coeficiente K5 atua na fórmula clássica de métrica do EIGRP?",
+    "options": [
+      "Quando K5 é maior que 0, ativa o termo multiplicador K5 / (Reliability + K4) na fórmula clássica.",
+      "Define a distância administrativa padrão das rotas internas para 5.",
+      "Limita o número de rotas em balanceamento ECMP a no máximo 5 caminhos.",
+      "Substitui o valor de K1 pela largura de banda em Gbps."
+    ],
+    "answer": "Quando K5 é maior que 0, ativa o termo multiplicador K5 / (Reliability + K4) na fórmula clássica.",
+    "explanation": "Na fórmula clássica do EIGRP, quando K5 é maior que 0, entra o multiplicador K5 / (Reliability + K4); quando K5 é 0, esse termo não se aplica."
+  },
+  {
+    "question": "Qual é a função do coeficiente K6 presente nas Wide Metrics (64 bits) do EIGRP Named Mode?",
+    "options": [
+      "Servir como parâmetro de atributos estendidos no modelo de métricas de 64 bits do Named Mode.",
+      "Substituir o número de Autonomous System em redes IPv6.",
+      "Desativar o algoritmo DUAL durante falhas de enlace.",
+      "Forçar o envio de pacotes Hello a cada 1 segundo."
+    ],
+    "answer": "Servir como parâmetro de atributos estendidos no modelo de métricas de 64 bits do Named Mode.",
+    "explanation": "No Named Mode com Wide Metrics (64 bits), K6 aparece como coeficiente de atributos estendidos (padrão 0)."
+  },
+  {
+    "question": "Na sintaxe do comando metric weights tos k1 k2 k3 k4 k5, qual é o significado do primeiro valor (tos)?",
+    "options": [
+      "Representa o campo Type of Service (TOS), que no EIGRP permanece sempre definido como 0.",
+      "Representa o multiplicador de variance de 1 a 128.",
+      "Representa o valor de K6 usado no Named Mode.",
+      "Representa o Hold Time em segundos."
+    ],
+    "answer": "Representa o campo Type of Service (TOS), que no EIGRP permanece sempre definido como 0.",
+    "explanation": "O primeiro parâmetro do comando metric weights corresponde a TOS (Type of Service), mantido em 0 no EIGRP, seguido pelos valores de K1 a K5."
+  },
+  {
+    "question": "Na linha de comando metric weights 0 1 0 1 0 0, quais pesos estão sendo configurados para K1, K2, K3, K4 e K5?",
+    "options": [
+      "K1 = 1, K2 = 0, K3 = 1, K4 = 0 e K5 = 0 (com TOS = 0).",
+      "K1 = 0, K2 = 1, K3 = 0, K4 = 1 e K5 = 0 (com TOS = 0).",
+      "K1 = 1, K2 = 1, K3 = 0, K4 = 0 e K5 = 1 (com TOS = 0).",
+      "K1 = 0, K2 = 0, K3 = 1, K4 = 1 e K5 = 1 (com TOS = 0)."
+    ],
+    "answer": "K1 = 1, K2 = 0, K3 = 1, K4 = 0 e K5 = 0 (com TOS = 0).",
+    "explanation": "Após o primeiro 0 (TOS), os cinco valores seguintes correspondem respectivamente a K1=1, K2=0, K3=1, K4=0 e K5=0."
+  },
+  {
+    "question": "Por que alterar o comando metric weights em apenas um roteador do domínio EIGRP é uma operação sensível em produção?",
+    "options": [
+      "Porque a divergência nos K-Values impede ou encerra a adjacência com os vizinhos por K-value mismatch, interrompendo a troca de rotas.",
+      "Porque o comando metric weights apaga automaticamente a tabela de roteamento estática e reinicia o roteador.",
+      "Porque altera a distância administrativa do EIGRP de 90 para 1.",
+      "Porque impede o uso de endereços Link-Local em interfaces IPv6."
+    ],
+    "answer": "Porque a divergência nos K-Values impede ou encerra a adjacência com os vizinhos por K-value mismatch, interrompendo a troca de rotas.",
+    "explanation": "Todos os vizinhos EIGRP precisam ter os mesmos K-Values; se um roteador alterar metric weights de forma isolada, a adjacência com os vizinhos que mantêm os pesos antigos cai ou não se forma."
+  },
+  {
+    "question": "Qual é o efeito de manter apenas K1 e K3 ativos por padrão na estabilidade da topologia EIGRP?",
+    "options": [
+      "Garante maior estabilidade porque Bandwidth e Delay são parâmetros estáticos, evitando recálculos constantes causados por métricas dinâmicas.",
+      "Força o roteador a recalcular todas as rotas a cada 5 segundos independentemente de mudanças na rede.",
+      "Desativa a tabela de topologia e envia rotas apenas para a Neighbor Table.",
+      "Impede o uso de balanceamento de carga entre caminhos com métricas iguais."
+    ],
+    "answer": "Garante maior estabilidade porque Bandwidth e Delay são parâmetros estáticos, evitando recálculos constantes causados por métricas dinâmicas.",
+    "explanation": "Bandwidth (K1) e Delay (K3) são atributos estáticos da interface, o que torna a métrica estável e previsível, ao contrário de métricas dinâmicas como Load e Reliability."
+  },
+  {
+    "question": "O que é route flapping e como ele pode ocorrer se métricas dinâmicas como Load (K2) ou Reliability (K4) fossem ativadas em uma rede variável?",
+    "options": [
+      "É a alternância ou oscilação repetida de rotas e caminhos devido a variações frequentes, fazendo o roteador recalcular métricas e alterar rotas continuamente.",
+      "É o envio de pacotes Hello em intervalos fixos de 5 segundos em interfaces Ethernet.",
+      "É a instalação automática de uma rota de descarte para Null0 com distância administrativa 5.",
+      "É o processo pelo qual o RTP confirma pacotes Update com números de sequência."
+    ],
+    "answer": "É a alternância ou oscilação repetida de rotas e caminhos devido a variações frequentes, fazendo o roteador recalcular métricas e alterar rotas continuamente.",
+    "explanation": "Quando parâmetros dinâmicos como Load ou Reliability mudam constantemente conforme o tráfego ou erros no enlace, o cálculo de métrica pode oscilar e provocar alternância contínua de rotas (route flapping)."
+  },
+  {
+    "question": "Qual é o multiplicador externo aplicado no cálculo da métrica clássica do EIGRP?",
+    "options": [
+      "256",
+      "100",
+      "128",
+      "88"
+    ],
+    "answer": "256",
+    "explanation": "Na fórmula clássica do EIGRP, o resultado da soma ponderada de bandwidth e delay é multiplicado por 256."
+  },
+  {
+    "question": "Na fórmula clássica padrão (K1=1, K2=0, K3=1, K4=0, K5=0), qual é a referência numérica de largura de banda utilizada na divisão da menor bandwidth em Kbps?",
+    "options": [
+      "10^7 (10.000.000 Kbps)",
+      "10^5 (100.000 Kbps)",
+      "10^9 (1.000.000.000 Kbps)",
+      "1.544 (1.544 Kbps)"
+    ],
+    "answer": "10^7 (10.000.000 Kbps)",
+    "explanation": "Na métrica clássica do EIGRP, a largura de banda de referência é 10^7 (10.000.000 Kbps), dividida pela menor largura de banda em Kbps ao longo do caminho."
+  },
+  {
+    "question": "Como o termo de largura de banda é tratado na fórmula clássica do EIGRP?",
+    "options": [
+      "Utiliza a menor largura de banda (em Kbps) ao longo do caminho e aplica divisão inteira (10^7 / menor bandwidth), descartando a parte fracionária.",
+      "Soma a largura de banda de todas as interfaces ao longo do caminho e divide por 256.",
+      "Multiplica a largura de banda da interface loopback pelo número de saltos.",
+      "Utiliza apenas a largura de banda da interface de saída mais rápida, ignorando gargalos."
+    ],
+    "answer": "Utiliza a menor largura de banda (em Kbps) ao longo do caminho e aplica divisão inteira (10^7 / menor bandwidth), descartando a parte fracionária.",
+    "explanation": "O EIGRP considera o gargalo (menor bandwidth em Kbps) do caminho e executa divisão inteira de 10^7 pela menor largura de banda antes de somar o delay e multiplicar por 256."
+  },
+  {
+    "question": "Como o componente de Delay entra na fórmula clássica de métrica do EIGRP?",
+    "options": [
+      "Como a soma acumulada dos delays das interfaces ao longo do caminho, convertida em dezenas de microssegundos (delay em microssegundos dividido por 10).",
+      "Como o menor delay encontrado entre todas as interfaces do roteador.",
+      "Dividindo o delay total por 256 antes de somar a largura de banda.",
+      "Apenas quando o valor de K5 é maior que 1."
+    ],
+    "answer": "Como a soma acumulada dos delays das interfaces ao longo do caminho, convertida em dezenas de microssegundos (delay em microssegundos dividido por 10).",
+    "explanation": "O EIGRP soma os atrasos das interfaces ao longo do trajeto e trabalha com o valor em dezenas de microssegundos na fórmula clássica."
+  },
+  {
+    "question": "Na fórmula clássica completa do EIGRP, quando K5 é igual a 0, o que acontece com o termo K5 / (Reliability + K4)?",
+    "options": [
+      "Ele é omitido da expressão (atuando como fator 1) para não zerar o cálculo da métrica.",
+      "Ele zera toda a métrica e impede a instalação de rotas na RIB.",
+      "Ele passa a valer automaticamente 256.",
+      "Ele substitui o valor de K1 pela soma de K2 e K3."
+    ],
+    "answer": "Ele é omitido da expressão (atuando como fator 1) para não zerar o cálculo da métrica.",
+    "explanation": "Quando K5 é igual a 0, o fator condicional K5 / (Reliability + K4) não é aplicado como multiplicador zero, permitindo que o cálculo prossiga normalmente."
+  },
+  {
+    "question": "Qual é o fator de escala (RIB scale) padrão associado às Wide Metrics (64 bits) no Named Mode?",
+    "options": [
+      "128",
+      "15",
+      "90",
+      "170"
+    ],
+    "answer": "128",
+    "explanation": "Nas Wide Metrics (64 bits) do EIGRP Named Mode, o fator de escala aplicado na instalação da métrica na RIB (metric rib-scale) tem valor padrão igual a 128."
+  },
+  {
+    "question": "Qual limitação da fórmula clássica de 32 bits motivou o uso de Wide Metrics de 64 bits em redes modernas?",
+    "options": [
+      "A dificuldade de diferenciar enlaces de alta velocidade (como 10 Gbps ou superiores) devido à escala limitada da divisão 10^7 / bandwidth.",
+      "A incapacidade da fórmula clássica de funcionar com endereços IPv4 privados.",
+      "O fato de a fórmula clássica não permitir mais de um roteador no mesmo Autonomous System.",
+      "A proibição de usar autenticação MD5 quando a métrica clássica está ativa."
+    ],
+    "answer": "A dificuldade de diferenciar enlaces de alta velocidade (como 10 Gbps ou superiores) devido à escala limitada da divisão 10^7 / bandwidth.",
+    "explanation": "Na métrica clássica, a referência 10^7 Kbps (10 Gbps) limita a resolução em enlaces de alta velocidade, enquanto as Wide Metrics de 64 bits ampliam a escala para redes modernas."
+  },
+  {
+    "question": "Qual é a relação entre os K-Values anunciados nos pacotes Hello e a consistência da fórmula de métrica entre vizinhos?",
+    "options": [
+      "Todos os vizinhos precisam usar os mesmos K-Values para que avaliem o custo das rotas sob a mesma regra e mantenham a adjacência.",
+      "Cada vizinho pode usar K-Values diferentes sem afetar a adjacência nem o cálculo de custo.",
+      "Os K-Values só são usados durante a troca inicial de pacotes Request e não aparecem nos Hellos.",
+      "A fórmula de métrica ignora os K-Values sempre que o Router-ID é configurado manualmente."
+    ],
+    "answer": "Todos os vizinhos precisam usar os mesmos K-Values para que avaliem o custo das rotas sob a mesma regra e mantenham a adjacência.",
+    "explanation": "Os vizinhos trocam os K-Values nos pacotes Hello e exigem igualdade para manter a adjacência e garantir consistência na avaliação de métricas dentro do domínio EIGRP."
+  }
+
+
+
+      // 👉 Adicione mais questões aqui
+    ];
+
+    // Randomiza ordem das questões
+    quizData.sort(() => Math.random() - 0.5);
+
+    let currentQuestionIndex = 0;
+    let score = 0;
+    let timer;
+    const totalTime = 75 * 60;
+    
+    // Armazena as respostas do usuário para revisão
+    let userAnswers = [];
+
+    const startScreen = document.getElementById("start-screen");
+    const quizScreen = document.getElementById("quiz-screen");
+    const resultScreen = document.getElementById("result-screen");
+    const questionTextEl = document.getElementById("question-text");
+    const optionsContainer = document.getElementById("options");
+    const nextBtn = document.getElementById("next-btn");
+    const scoreEl = document.getElementById("score");
+    const questionNumberEl = document.getElementById("question-number");
+    const timerEl = document.getElementById("timer");
+    const reviewEl = document.getElementById("review");
+
+const SIMULADO_ID = "teste01";
+const SIMULADO_TITULO = document.title || "Simulado";
+let startTime = null;
+let currentUserName = "";
+
+// Helpers para salvar resultados no LocalStorage
+function formatSeconds(s) {
+  const m = Math.floor(s / 60);
+  const r = s % 60;
+  return `${String(m).padStart(2, "0")}:${String(r).padStart(2, "0")}`;
+}
+function saveResult(record) {
+  try {
+    const raw = localStorage.getItem("simulados");
+    const arr = raw ? JSON.parse(raw) : [];
+    arr.push(record);
+    localStorage.setItem("simulados", JSON.stringify(arr));
+  } catch (e) { console.warn("Falha ao salvar resultado:", e); }
+}
+
+
+    function startQuiz() {
+  const nameInput = document.getElementById("user-name");
+  const nameVal = (nameInput?.value || "").trim();
+  if (!nameVal) { alert("Por favor, informe seu nome antes de iniciar."); return; }
+  currentUserName = nameVal;
+  startTime = Date.now();
+      startScreen.classList.add("hidden");
+      quizScreen.classList.remove("hidden");
+      showQuestion();
+      startTimer();
+    }
+
+    function startTimer() {
+      let timeLeft = totalTime;
+      timer = setInterval(() => {
+        const minutes = Math.floor(timeLeft / 60);
+        const seconds = timeLeft % 60;
+        timerEl.textContent = `Tempo: ${minutes}:${seconds < 10 ? "0" : ""}${seconds}`;
+        if (timeLeft-- <= 0) {
+          clearInterval(timer);
+          showResults();
+        }
+      }, 1000);
+    }
+
+    function updateProgressBar() {
+      const progress = ((currentQuestionIndex + 1) / quizData.length) * 100;
+      document.getElementById('progress-bar').style.width = `${progress}%`;
+    }
+
+    function showQuestion() {
+      const q = quizData[currentQuestionIndex];
+      questionNumberEl.textContent = `${currentQuestionIndex+1}/${quizData.length}`;
+      questionTextEl.textContent = q.question;
+      optionsContainer.innerHTML = '';
+
+      const shuffled = [...q.options].sort(() => Math.random() - 0.5);
+      shuffled.forEach(opt => {
+        const b = document.createElement("button");
+        b.textContent = opt;
+        b.classList.add("quiz-option","w-full","text-left","p-4","border-2","rounded-lg","transition-colors","duration-200","hover:bg-blue-100","hover:border-blue-400");
+        b.onclick = () => selectOption(b, opt);
+        optionsContainer.appendChild(b);
+      });
+
+      nextBtn.textContent = currentQuestionIndex === quizData.length - 1 ? "Ver Resultados" : "Próxima Questão";
+      nextBtn.disabled = true;
+
+      updateProgressBar();
+    }
+
+    function selectOption(button, selected) {
+      const q = quizData[currentQuestionIndex];
+      const buttons = document.querySelectorAll(".quiz-option");
+
+      buttons.forEach(b => b.disabled = true);
+
+      // Armazena a resposta do usuário para a revisão
+      userAnswers[currentQuestionIndex] = selected;
+
+      if (selected === q.answer) {
+        button.classList.add("bg-green-200","border-green-600");
+        score++;
+      } else {
+        button.classList.add("bg-red-200","border-red-600");
+        buttons.forEach(b => {
+          if (b.textContent === q.answer) b.classList.add("bg-green-200","border-green-600");
+        });
+      }
+
+      nextBtn.disabled = false;
+    }
+
+    function nextQuestion() {
+      currentQuestionIndex++;
+      if (currentQuestionIndex < quizData.length) {
+        showQuestion();
+      } else {
+        showResults();
+      }
+    }
+
+    function showResults() {
+  const endTime = Date.now();
+  const timeSpentSeconds = startTime ? Math.round((endTime - startTime) / 1000) : 0;
+  const resultRecord = {
+    id: String(Date.now()),
+    simuladoId: SIMULADO_ID,
+    simuladoTitle: SIMULADO_TITULO,
+    name: currentUserName,
+    score: score,
+    total: quizData.length,
+    percent: quizData.length ? (score / quizData.length) * 100 : 0,
+    timeSeconds: timeSpentSeconds,
+    timeFormatted: formatSeconds(timeSpentSeconds),
+    date: new Date().toISOString()
+  };
+  saveResult(resultRecord);
+      clearInterval(timer);
+      quizScreen.classList.add("hidden");
+      resultScreen.classList.remove("hidden");
+
+      const pct = quizData.length ? Math.round((score/quizData.length)*100) : 0;
+scoreEl.textContent = `Você acertou ${score} de ${quizData.length} questões (${pct}%). Tempo: ${formatSeconds(timeSpentSeconds)}.`;
+
+      reviewEl.innerHTML = quizData.map((q, i) => {
+        const isCorrect = userAnswers[i] === q.answer;
+        const resultClass = isCorrect ? "bg-green-100 border-green-600" : "bg-red-100 border-red-600";
+        return `
+          <div class="p-4 border rounded-lg ${resultClass}">
+            <p class="font-semibold">Q${i+1}: ${q.question}</p>
+            <p class="text-sm">Sua resposta: <span class="font-semibold">${userAnswers[i] || 'Não respondida'}</span></p>
+            <p class="text-sm">Resposta correta: <span class="font-semibold">${q.answer}</span></p>
+            <p class="text-slate-600 text-sm mt-1">${q.explanation}</p>
+          </div>
+        `;
+      }).join('');
+    }
+  </script>
+</body>
+</html>

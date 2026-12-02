@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Simulado de EIGRP - Diagnóstico de Falhas e Pegadinhas de Prova: Timers Assimétricos e Router-ID</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-50 flex items-center justify-center min-h-screen p-6">
+
+  <div class="w-full max-w-2xl bg-white shadow-lg rounded-xl p-6">
+    <div id="start-screen" class="text-center">
+      <h1 class="text-2xl font-bold mb-4">Simulado de EIGRP - Diagnóstico de Falhas e Pegadinhas de Prova: Timers Assimétricos e Router-ID</h1>
+      <p class="mb-6 text-slate-600">Este simulado contém 10 questões sobre EIGRP - Diagnóstico de Falhas e Pegadinhas de Prova: Timers Assimétricos e Router-ID. Você terá 10 minutos para concluir.</p>
+      <div class="max-w-sm mx-auto mb-4">
+  <label for="user-name" class="block text-left text-sm font-medium text-slate-700 mb-1">Seu nome</label>
+  <input id="user-name" type="text" placeholder="Digite seu nome" class="w-full px-3 py-2 rounded-lg border" />
+</div>
+<button onclick="startQuiz()" class="px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700">Iniciar</button>
+    </div>
+
+    <div id="quiz-screen" class="hidden">
+      <div class="flex justify-between items-center mb-4">
+        <span id="timer" class="font-semibold text-slate-700">Tempo: 10:00</span>
+        <span id="question-number" class="font-semibold text-slate-700">1</span>
+      </div>
+
+      <div class="w-full bg-slate-200 rounded-full h-3 mb-6">
+        <div id="progress-bar" class="bg-blue-600 h-3 rounded-full transition-all duration-500" style="width: 0%"></div>
+      </div>
+
+      <h2 id="question-text" class="text-lg font-semibold mb-4"></h2>
+      <div id="options" class="space-y-3"></div>
+      <button id="next-btn" onclick="nextQuestion()" disabled class="mt-6 px-5 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700">Próxima Questão</button>
+    </div>
+
+    <div id="result-screen" class="hidden text-center">
+      <h2 class="text-2xl font-bold mb-4">Resultado</h2>
+      <p id="score" class="mb-4 text-lg"></p>
+      <div id="review" class="text-left space-y-4"></div>
+      <button onclick="location.reload()" class="mt-6 px-6 py-3 bg-green-600 text-white rounded-lg hover:bg-green-700">Refazer Simulado</button>
+    </div>
+  </div>
+
+  <script>
+    const quizData = [
+  {
+    "question": "Qual é o comportamento do EIGRP quando dois roteadores vizinhos possuem Hello Timer e Hold Time configurados com valores diferentes?",
+    "options": [
+      "A adjacência forma normalmente, pois o EIGRP não exige timers idênticos e cada roteador anuncia seu próprio Hold Time no pacote Hello.",
+      "A adjacência é bloqueada imediatamente e o roteador registra o erro asymmetric timer mismatch.",
+      "Os roteadores negociam automaticamente o menor Hello Timer para igualar os dois lados.",
+      "Apenas pacotes Unicast passam a ser aceitos após a formação da adjacência."
+    ],
+    "answer": "A adjacência forma normalmente, pois o EIGRP não exige timers idênticos e cada roteador anuncia seu próprio Hold Time no pacote Hello.",
+    "explanation": "Diferente de protocolos que exigem igualdade de timers, o EIGRP não bloqueia a adjacência por timers diferentes, pois cada vizinho informa no próprio Hello qual Hold Time deve ser usado."
+  },
+  {
+    "question": "No cenário em que R1 usa timers padrão (5s / 15s) e R2 usa 10s / 30s na interface de conexão, qual Hold Time cada roteador utiliza para monitorar o outro?",
+    "options": [
+      "R2 aguarda 15s por Hellos de R1 e R1 aguarda 30s por Hellos de R2.",
+      "Ambos aguardam exatamente 15s, ignorando a configuração de R2.",
+      "Ambos aguardam exatamente 30s, ignorando a configuração de R1.",
+      "A adjacência não sobe porque 10s é diferente de 5s."
+    ],
+    "answer": "R2 aguarda 15s por Hellos de R1 e R1 aguarda 30s por Hellos de R2.",
+    "explanation": "Cada roteador anuncia no seu próprio Hello o Hold Time que o vizinho deve aplicar para considerá-lo ativo, resultando em 15s para R1 e 30s para R2."
+  },
+  {
+    "question": "Qual risco operacional ocorre se um administrador configura um Hold Time local menor que o Hello Interval do roteador vizinho?",
+    "options": [
+      "Pode ocorrer queda e restabelecimento repetido da adjacência (flapping) por expiração do Hold Time antes da chegada do próximo Hello.",
+      "O roteador vizinho altera automaticamente o seu Hello Interval para metade do Hold Time local.",
+      "A tabela de topologia passa a operar em modo Active permanentemente.",
+      "O número de Autonomous System é redefinido para 1."
+    ],
+    "answer": "Pode ocorrer queda e restabelecimento repetido da adjacência (flapping) por expiração do Hold Time antes da chegada do próximo Hello.",
+    "explanation": "Se o Hold Time configurado for menor que o intervalo de envio de Hellos do par, o temporizador pode expirar antes de chegar o próximo Hello, provocando instabilidade e flapping."
+  },
+  {
+    "question": "Qual é o impacto de dois roteadores EIGRP possuírem o mesmo Router-ID configurado em relação à formação de adjacência entre eles?",
+    "options": [
+      "A adjacência forma normalmente, pois o EIGRP não impede a formação de adjacência apenas por Router-ID duplicado.",
+      "A adjacência é imediatamente encerrada com erro de duplicate Router-ID.",
+      "O roteador com menor IP bloqueia todos os pacotes Hello vindos do outro roteador.",
+      "A vizinhança ocorre apenas se ambos estiverem no Named Mode."
+    ],
+    "answer": "A adjacência forma normalmente, pois o EIGRP não impede a formação de adjacência apenas por Router-ID duplicado.",
+    "explanation": "No EIGRP, Router-ID duplicado não impede que os roteadores formem adjacência entre si, ao contrário do que ocorre em protocolos que bloqueiam a relação por esse motivo."
+  },
+  {
+    "question": "Em qual tipo de rota a duplicação de Router-ID no EIGRP costuma causar problemas práticos?",
+    "options": [
+      "Em rotas externas redistribuídas, que podem ser ignoradas ou descartadas devido ao mecanismo de prevenção de loops externos baseado no Router-ID.",
+      "Apenas em rotas estáticas configuradas com AD 1.",
+      "Exclusivamente em rotas sumarizadas apontadas para Null0 com AD 5.",
+      "Apenas em rotas conectadas diretamente em interfaces loopback."
+    ],
+    "answer": "Em rotas externas redistribuídas, que podem ser ignoradas ou descartadas devido ao mecanismo de prevenção de loops externos baseado no Router-ID.",
+    "explanation": "O EIGRP utiliza o Router-ID para evitar loops em rotas externas; quando há Router-ID duplicado, rotas externas originadas podem ser descartadas pelo vizinho."
+  },
+  {
+    "question": "Qual é o efeito de configurar passive-interface no enlace entre dois roteadores EIGRP que deveriam formar adjacência?",
+    "options": [
+      "Nenhum pacote Hello é enviado ou recebido na interface, impedindo a descoberta de vizinhos e a formação de adjacência.",
+      "A adjacência forma via unicast na porta 88, mas sem troca de Updates.",
+      "O roteador envia Hellos apenas a cada 180 segundos no endereço 224.0.0.10.",
+      "A adjacência sobe, mas as rotas recebidas ganham distância administrativa 170."
+    ],
+    "answer": "Nenhum pacote Hello é enviado ou recebido na interface, impedindo a descoberta de vizinhos e a formação de adjacência.",
+    "explanation": "A configuração passive-interface suprime a troca de pacotes Hello na interface, bloqueando a descoberta de vizinhos e a adjacência no enlace."
+  },
+  {
+    "question": "Qual é a diferença entre uma falha de descoberta de vizinho e uma falha de adjacência quando os Hellos chegam ao enlace?",
+    "options": [
+      "Na falha de descoberta os Hellos não alcançam ou não são processados no enlace; quando os Hellos chegam mas falham parâmetros obrigatórios (AS, K-values, sub-rede ou autenticação), a adjacência é recusada.",
+      "Não há diferença; qualquer falha de comunicação no EIGRP é sempre ausência de pacote Hello.",
+      "Se o pacote Hello chega ao roteador, a adjacência é sempre obrigatória mesmo com K-values diferentes.",
+      "A falha de adjacência ocorre apenas quando o cabo físico está desconectado."
+    ],
+    "answer": "Na falha de descoberta os Hellos não alcançam ou não são processados no enlace; quando os Hellos chegam mas falham parâmetros obrigatórios (AS, K-values, sub-rede ou autenticação), a adjacência é recusada.",
+    "explanation": "Receber Hellos no enlace não garante adjacência: se AS, K-values, sub-rede comum (IPv4) ou autenticação divergirem, o roteador recusa a adjacência e não troca rotas."
+  },
+  {
+    "question": "Quais são os valores padrão de Hello Timer e Hold Time em interfaces de alta velocidade no EIGRP?",
+    "options": [
+      "Hello Timer de 5 segundos e Hold Time de 15 segundos.",
+      "Hello Timer de 10 segundos e Hold Time de 40 segundos.",
+      "Hello Timer de 60 segundos e Hold Time de 180 segundos.",
+      "Hello Timer de 30 segundos e Hold Time de 90 segundos."
+    ],
+    "answer": "Hello Timer de 5 segundos e Hold Time de 15 segundos.",
+    "explanation": "Em interfaces de alta velocidade, o padrão do EIGRP é Hello Timer de 5 segundos e Hold Time de 15 segundos (3 vezes o Hello), enquanto enlaces T1 ou inferiores usam 60s e 180s."
+  },
+  {
+    "question": "Quais são os valores padrão de Hello Timer e Hold Time em enlaces lentos (T1 ou inferiores) no EIGRP?",
+    "options": [
+      "Hello Timer de 60 segundos e Hold Time de 180 segundos.",
+      "Hello Timer de 5 segundos e Hold Time de 15 segundos.",
+      "Hello Timer de 1 segundo e Hold Time de 3 segundos.",
+      "Hello Timer de 15 segundos e Hold Time de 45 segundos."
+    ],
+    "answer": "Hello Timer de 60 segundos e Hold Time de 180 segundos.",
+    "explanation": "Para enlaces de velocidade igual ou inferior a T1 (1.544 Mbps), o EIGRP utiliza por padrão Hello Timer de 60 segundos e Hold Time de 180 segundos."
+  },
+  {
+    "question": "Qual afirmação resume corretamente as pegadinhas clássicas de prova envolvendo Timers e Router-ID no EIGRP?",
+    "options": [
+      "Timers diferentes não impedem a adjacência e Router-ID duplicado não impede a adjacência, mas afeta rotas externas redistribuídas.",
+      "Timers diferentes sempre derrubam a adjacência e Router-ID duplicado impede qualquer troca de Hellos.",
+      "Router-ID duplicado exige mesmo Hello Timer para formar adjacência em IPv4.",
+      "Timers assimétricos só funcionam se o Router-ID for igual a 0.0.0.0."
+    ],
+    "answer": "Timers diferentes não impedem a adjacência e Router-ID duplicado não impede a adjacência, mas afeta rotas externas redistribuídas.",
+    "explanation": "Ao contrário de suposições comuns em prova, nem timers diferentes nem Router-ID duplicado bloqueiam a adjacência no EIGRP, sendo que Router-ID duplicado impacta o tratamento de rotas externas."
+  }
+
+      // 👉 Adicione mais questões aqui
+    ];
+
+    // Randomiza ordem das questões
+    quizData.sort(() => Math.random() - 0.5);
+
+    let currentQuestionIndex = 0;
+    let score = 0;
+    let timer;
+    const totalTime = 10 * 60;
+    
+    // Armazena as respostas do usuário para revisão
+    let userAnswers = [];
+
+    const startScreen = document.getElementById("start-screen");
+    const quizScreen = document.getElementById("quiz-screen");
+    const resultScreen = document.getElementById("result-screen");
+    const questionTextEl = document.getElementById("question-text");
+    const optionsContainer = document.getElementById("options");
+    const nextBtn = document.getElementById("next-btn");
+    const scoreEl = document.getElementById("score");
+    const questionNumberEl = document.getElementById("question-number");
+    const timerEl = document.getElementById("timer");
+    const reviewEl = document.getElementById("review");
+
+const SIMULADO_ID = "teste01";
+const SIMULADO_TITULO = document.title || "Simulado";
+let startTime = null;
+let currentUserName = "";
+
+// Helpers para salvar resultados no LocalStorage
+function formatSeconds(s) {
+  const m = Math.floor(s / 60);
+  const r = s % 60;
+  return `${String(m).padStart(2, "0")}:${String(r).padStart(2, "0")}`;
+}
+function saveResult(record) {
+  try {
+    const raw = localStorage.getItem("simulados");
+    const arr = raw ? JSON.parse(raw) : [];
+    arr.push(record);
+    localStorage.setItem("simulados", JSON.stringify(arr));
+  } catch (e) { console.warn("Falha ao salvar resultado:", e); }
+}
+
+
+    function startQuiz() {
+  const nameInput = document.getElementById("user-name");
+  const nameVal = (nameInput?.value || "").trim();
+  if (!nameVal) { alert("Por favor, informe seu nome antes de iniciar."); return; }
+  currentUserName = nameVal;
+  startTime = Date.now();
+      startScreen.classList.add("hidden");
+      quizScreen.classList.remove("hidden");
+      showQuestion();
+      startTimer();
+    }
+
+    function startTimer() {
+      let timeLeft = totalTime;
+      timer = setInterval(() => {
+        const minutes = Math.floor(timeLeft / 60);
+        const seconds = timeLeft % 60;
+        timerEl.textContent = `Tempo: ${minutes}:${seconds < 10 ? "0" : ""}${seconds}`;
+        if (timeLeft-- <= 0) {
+          clearInterval(timer);
+          showResults();
+        }
+      }, 1000);
+    }
+
+    function updateProgressBar() {
+      const progress = ((currentQuestionIndex + 1) / quizData.length) * 100;
+      document.getElementById('progress-bar').style.width = `${progress}%`;
+    }
+
+    function showQuestion() {
+      const q = quizData[currentQuestionIndex];
+      questionNumberEl.textContent = `${currentQuestionIndex+1}/${quizData.length}`;
+      questionTextEl.textContent = q.question;
+      optionsContainer.innerHTML = '';
+
+      const shuffled = [...q.options].sort(() => Math.random() - 0.5);
+      shuffled.forEach(opt => {
+        const b = document.createElement("button");
+        b.textContent = opt;
+        b.classList.add("quiz-option","w-full","text-left","p-4","border-2","rounded-lg","transition-colors","duration-200","hover:bg-blue-100","hover:border-blue-400");
+        b.onclick = () => selectOption(b, opt);
+        optionsContainer.appendChild(b);
+      });
+
+      nextBtn.textContent = currentQuestionIndex === quizData.length - 1 ? "Ver Resultados" : "Próxima Questão";
+      nextBtn.disabled = true;
+
+      updateProgressBar();
+    }
+
+    function selectOption(button, selected) {
+      const q = quizData[currentQuestionIndex];
+      const buttons = document.querySelectorAll(".quiz-option");
+
+      buttons.forEach(b => b.disabled = true);
+
+      // Armazena a resposta do usuário para a revisão
+      userAnswers[currentQuestionIndex] = selected;
+
+      if (selected === q.answer) {
+        button.classList.add("bg-green-200","border-green-600");
+        score++;
+      } else {
+        button.classList.add("bg-red-200","border-red-600");
+        buttons.forEach(b => {
+          if (b.textContent === q.answer) b.classList.add("bg-green-200","border-green-600");
+        });
+      }
+
+      nextBtn.disabled = false;
+    }
+
+    function nextQuestion() {
+      currentQuestionIndex++;
+      if (currentQuestionIndex < quizData.length) {
+        showQuestion();
+      } else {
+        showResults();
+      }
+    }
+
+    function showResults() {
+  const endTime = Date.now();
+  const timeSpentSeconds = startTime ? Math.round((endTime - startTime) / 1000) : 0;
+  const resultRecord = {
+    id: String(Date.now()),
+    simuladoId: SIMULADO_ID,
+    simuladoTitle: SIMULADO_TITULO,
+    name: currentUserName,
+    score: score,
+    total: quizData.length,
+    percent: quizData.length ? (score / quizData.length) * 100 : 0,
+    timeSeconds: timeSpentSeconds,
+    timeFormatted: formatSeconds(timeSpentSeconds),
+    date: new Date().toISOString()
+  };
+  saveResult(resultRecord);
+      clearInterval(timer);
+      quizScreen.classList.add("hidden");
+      resultScreen.classList.remove("hidden");
+
+      const pct = quizData.length ? Math.round((score/quizData.length)*100) : 0;
+scoreEl.textContent = `Você acertou ${score} de ${quizData.length} questões (${pct}%). Tempo: ${formatSeconds(timeSpentSeconds)}.`;
+
+      reviewEl.innerHTML = quizData.map((q, i) => {
+        const isCorrect = userAnswers[i] === q.answer;
+        const resultClass = isCorrect ? "bg-green-100 border-green-600" : "bg-red-100 border-red-600";
+        return `
+          <div class="p-4 border rounded-lg ${resultClass}">
+            <p class="font-semibold">Q${i+1}: ${q.question}</p>
+            <p class="text-sm">Sua resposta: <span class="font-semibold">${userAnswers[i] || 'Não respondida'}</span></p>
+            <p class="text-sm">Resposta correta: <span class="font-semibold">${q.answer}</span></p>
+            <p class="text-slate-600 text-sm mt-1">${q.explanation}</p>
+          </div>
+        `;
+      }).join('');
+    }
+  </script>
+</body>
+</html>
