@@ -1,0 +1,765 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Simulado de Fundamentos de EIGRP Pate 04</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-50 flex items-center justify-center min-h-screen p-6">
+
+  <div class="w-full max-w-2xl bg-white shadow-lg rounded-xl p-6">
+    <div id="start-screen" class="text-center">
+      <h1 class="text-2xl font-bold mb-4">Simulado de Fundamentos de EIGRP Parte 04</h1>
+      <p class="mb-6 text-slate-600">Este simulado contém 50 questões sobre Simulado de Fundamentos de EIGRP Parte 04. Você terá 75 minutos para concluir.</p>
+      <div class="max-w-sm mx-auto mb-4">
+  <label for="user-name" class="block text-left text-sm font-medium text-slate-700 mb-1">Seu nome</label>
+  <input id="user-name" type="text" placeholder="Digite seu nome" class="w-full px-3 py-2 rounded-lg border" />
+</div>
+<button onclick="startQuiz()" class="px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700">Iniciar</button>
+    </div>
+
+    <div id="quiz-screen" class="hidden">
+      <div class="flex justify-between items-center mb-4">
+        <span id="timer" class="font-semibold text-slate-700">Tempo: 75:00</span>
+        <span id="question-number" class="font-semibold text-slate-700">1</span>
+      </div>
+
+      <div class="w-full bg-slate-200 rounded-full h-3 mb-6">
+        <div id="progress-bar" class="bg-blue-600 h-3 rounded-full transition-all duration-500" style="width: 0%"></div>
+      </div>
+
+      <h2 id="question-text" class="text-lg font-semibold mb-4"></h2>
+      <div id="options" class="space-y-3"></div>
+      <button id="next-btn" onclick="nextQuestion()" disabled class="mt-6 px-5 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700">Próxima Questão</button>
+    </div>
+
+    <div id="result-screen" class="hidden text-center">
+      <h2 class="text-2xl font-bold mb-4">Resultado</h2>
+      <p id="score" class="mb-4 text-lg"></p>
+      <div id="review" class="text-left space-y-4"></div>
+      <button onclick="location.reload()" class="mt-6 px-6 py-3 bg-green-600 text-white rounded-lg hover:bg-green-700">Refazer Simulado</button>
+    </div>
+  </div>
+
+  <script>
+    const quizData = [
+  {
+    "question": "Qual é a regra fundamental do Split Horizon em uma interface EIGRP?",
+    "options": [
+      "Um roteador nunca deve anunciar uma rota de volta pela mesma interface através da qual essa rota foi aprendida.",
+      "Um roteador deve reanunciar todas as rotas recebidas pela mesma interface em intervalos fixos de 30 segundos.",
+      "Um roteador deve desativar os pacotes Hello na interface assim que aprender uma rota externa.",
+      "Um roteador deve enviar apenas rotas sumarizadas em todas as interfaces multiponto por padrão."
+    ],
+    "answer": "Um roteador nunca deve anunciar uma rota de volta pela mesma interface através da qual essa rota foi aprendida.",
+    "explanation": "O Split Horizon atua na interface de saída impedindo que uma rota seja anunciada de volta pela mesma interface por onde foi aprendida, evitando devoluções circulares tanto na sincronização inicial quanto em atualizações incrementais."
+  },
+  {
+    "question": "Em qual cenário de topologia o Split Horizon costuma exigir desativação para que prefixos sejam propagados entre roteadores remotos?",
+    "options": [
+      "Em topologias Hub-and-Spoke sobre uma única interface física ou multiponto no Hub (como DMVPN Phase 1), onde o Hub recebe rotas de um Spoke e precisa repassá-las para outro Spoke pela mesma interface.",
+      "Em enlaces ponto a ponto diretos entre dois roteadores sem interfaces lógicas ou túneis.",
+      "Em redes Ethernet multi-acesso totalmente malhadas sem qualquer interface multiponto.",
+      "Em enlaces com roteamento estático sem processo EIGRP ativo."
+    ],
+    "answer": "Em topologias Hub-and-Spoke sobre uma única interface física ou multiponto no Hub (como DMVPN Phase 1), onde o Hub recebe rotas de um Spoke e precisa repassá-las para outro Spoke pela mesma interface.",
+    "explanation": "Em cenários Hub-and-Spoke sobre uma mesma interface lógica/multiponto no Hub, o Split Horizon ativo impede que rotas aprendidas pela interface saiam novamente pela mesma interface, bloqueando a comunicação de rotas entre Spokes."
+  },
+  {
+    "question": "Como o Split Horizon é desativado na interface Tunnel0 no EIGRP Named Mode em comparação ao Classic Mode?",
+    "options": [
+      "No Named Mode, configura-se no split-horizon dentro de af-interface Tunnel0; no Classic Mode, configura-se no ip split-horizon eigrp <AS> diretamente na interface.",
+      "No Named Mode, configura-se no ip split-horizon diretamente na interface física; no Classic Mode, configura-se dentro de topology base.",
+      "Em ambos os modos, o comando é executado exclusivamente no modo de configuração global sem entrar na interface ou af-interface.",
+      "No Named Mode, o Split Horizon não pode ser desativado em interfaces de túnel."
+    ],
+    "answer": "No Named Mode, configura-se no split-horizon dentro de af-interface Tunnel0; no Classic Mode, configura-se no ip split-horizon eigrp <AS> diretamente na interface.",
+    "explanation": "No Named Mode, os ajustes de interface ficam sob af-interface <interface> (usando no split-horizon), enquanto no Classic Mode o comando no ip split-horizon eigrp <AS> é aplicado diretamente na interface."
+  },
+  {
+    "question": "Qual é o papel do Poison Reverse em conjunto com o Split Horizon no EIGRP?",
+    "options": [
+      "Sinalizar explicitamente aos vizinhos que um caminho deixou de ser válido por meio de anúncio com métrica infinita (inalcançável).",
+      "Substituir o cálculo de métrica do DUAL para que todas as rotas tenham custo igual a 1.",
+      "Desabilitar a troca de pacotes Update confiáveis entre roteadores adjacentes.",
+      "Forçar a formação de adjacência mesmo quando há divergência de Autonomous System."
+    ],
+    "answer": "Sinalizar explicitamente aos vizinhos que um caminho deixou de ser válido por meio de anúncio com métrica infinita (inalcançável).",
+    "explanation": "O Poison Reverse complementa a defesa de interface anunciando métrica infinita (como Delay no valor máximo/inalcançável) para informar explicitamente aos vizinhos que a rota se tornou inválida ou mudou de interface de saída."
+  },
+  {
+    "question": "Em quais situações o EIGRP realiza anúncios de métrica infinita associados ao Poison Reverse?",
+    "options": [
+      "Quando uma rota se torna inalcançável sem alternativa imediata ou quando a interface de saída (Successor) muda e o roteador sinaliza a retirada/mudança para o caminho anterior.",
+      "Apenas durante a inicialização do roteador antes de enviar o primeiro pacote Hello.",
+      "Somente quando um roteador é configurado como EIGRP Stub em uma rede broadcast.",
+      "Exclusivamente quando a rota possui Administrative Distance igual a 5 na tabela de roteamento."
+    ],
+    "answer": "Quando uma rota se torna inalcançável sem alternativa imediata ou quando a interface de saída (Successor) muda e o roteador sinaliza a retirada/mudança para o caminho anterior.",
+    "explanation": "O anúncio com métrica infinita ocorre de forma direcionada quando um prefixo perde o caminho válido sem contingência imediata ou quando muda a interface de saída e o caminho anterior precisa ser sinalizado."
+  },
+  {
+    "question": "Qual é a limitação do Split Horizon em topologias malhadas ou com múltiplos caminhos que justifica a existência da Feasibility Condition no DUAL?",
+    "options": [
+      "O Split Horizon atua apenas na interface de saída local e não impede sozinho ciclos em malhas com múltiplos caminhos onde um vizinho anuncia um prefixo com métrica não segura.",
+      "O Split Horizon bloqueia todos os pacotes Update em redes Ethernet, exigindo o DUAL para reativar a interface.",
+      "O Split Horizon só funciona em rotas externas (D EX) e não se aplica a rotas internas (D).",
+      "O Split Horizon altera o Hold Time de todos os vizinhos para zero quando ocorre falha de enlace."
+    ],
+    "answer": "O Split Horizon atua apenas na interface de saída local e não impede sozinho ciclos em malhas com múltiplos caminhos onde um vizinho anuncia um prefixo com métrica não segura.",
+    "explanation": "Enquanto o Split Horizon controla a propagação na interface local, o DUAL utiliza a Feasibility Condition (RD < FD) para garantir matematicamente que um caminho alternativo não passe de volta pelo roteador local em topologias multicaminho."
+  },
+  {
+    "question": "Como Split Horizon, Poison Reverse e Diffusing Computation (Query / Reply) se relacionam na arquitetura de defesa contra loops do EIGRP?",
+    "options": [
+      "Eles compõem camadas complementares: Split Horizon e Poison Reverse controlam o anúncio e a invalidação na borda/interface, enquanto Query e Reply coordenam o recálculo quando não há Feasible Successor.",
+      "Eles são mecanismos idênticos que executam a mesma função dentro do pacote Hello multicast.",
+      "Query e Reply substituem o Split Horizon sempre que o roteador possui apenas um vizinho.",
+      "Poison Reverse impede o envio de qualquer Reply durante o estado Active."
+    ],
+    "answer": "Eles compõem camadas complementares: Split Horizon e Poison Reverse controlam o anúncio e a invalidação na borda/interface, enquanto Query e Reply coordenam o recálculo quando não há Feasible Successor.",
+    "explanation": "Na arquitetura de defesa contra loops do EIGRP, as regras de interface (Split Horizon e Poison Reverse) trabalham em conjunto com a Feasibility Condition, a computação difusa (Query/Reply) e os controles de borda."
+  },
+  {
+    "question": "Em EIGRPv6 com Named Mode, onde se aplica a desativação do Split Horizon em uma interface?",
+    "options": [
+      "Sob address-family ipv6 unicast autonomous-system <AS>, entrando em af-interface <interface> e executando no split-horizon.",
+      "Sob router eigrp <AS> diretamente, sem especificar address-family nem af-interface.",
+      "Dentro da interface Loopback0 usando o comando no ipv6 split-horizon eigrp.",
+      "Apenas por meio de route-map aplicado na redistribuição."
+    ],
+    "answer": "Sob address-family ipv6 unicast autonomous-system <AS>, entrando em af-interface <interface> e executando no split-horizon.",
+    "explanation": "Para EIGRPv6 em Named Mode, a configuração segue a mesma estrutura hierárquica sob address-family ipv6 unicast autonomous-system <AS>, acessando af-interface <interface> e aplicando no split-horizon."
+  },
+  {
+    "question": "Qual é a diferença de escopo entre o Split Horizon e a rota Null0 (AD 5) na prevenção de loops?",
+    "options": [
+      "O Split Horizon controla a devolução de anúncios de rota pela interface de origem, enquanto a rota Null0 descarta localmente pacotes destinados a sub-redes vagas dentro de um bloco sumarizado.",
+      "O Split Horizon descarta pacotes no plano de dados via Longest Prefix Match, enquanto a rota Null0 bloqueia pacotes Hello na interface.",
+      "Ambos atuam apenas na redistribuição entre EIGRP e BGP para rotas externas (D EX).",
+      "A rota Null0 substitui o Split Horizon em enlaces ponto a ponto."
+    ],
+    "answer": "O Split Horizon controla a devolução de anúncios de rota pela interface de origem, enquanto a rota Null0 descarta localmente pacotes destinados a sub-redes vagas dentro de um bloco sumarizado.",
+    "explanation": "O Split Horizon regula a propagação de rotas na interface de saída, ao passo que a rota Null0 (AD 5) gerada na sumarização evita loops de encaminhamento de pacotes para endereços não alocados dentro do sumário."
+  },
+  {
+    "question": "Por que manter o Split Horizon ativo por padrão em enlaces ponto a ponto e topologias tradicionais é vantajoso na operação do EIGRP?",
+    "options": [
+      "Porque evita o reenvio circular desnecessário de rotas pela mesma interface por onde foram aprendidas, mantendo as atualizações direcionadas e reduzindo tráfego redundante.",
+      "Porque força todos os vizinhos a entrarem imediatamente em estado Active sempre que um enlace oscila.",
+      "Porque desativa a verificação de sub-rede comum nos pacotes Hello.",
+      "Porque eleva a Administrative Distance das rotas internas de 90 para 170."
+    ],
+    "answer": "Porque evita o reenvio circular desnecessário de rotas pela mesma interface por onde foram aprendidas, mantendo as atualizações direcionadas e reduzindo tráfego redundante.",
+    "explanation": "Manter o Split Horizon ativo em enlaces ponto a ponto e topologias tradicionais evita anúncios circulares desnecessários e atua junto às atualizações orientadas a eventos do EIGRP."
+  },
+  {
+    "question": "Qual desigualdade matemática define a Feasibility Condition (FC) no algoritmo DUAL para qualificar um vizinho como Feasible Successor?",
+    "options": [
+      "RD_vizinho < FD_local (Reported Distance do vizinho estritamente menor que a Feasible Distance local).",
+      "RD_vizinho <= FD_local (Reported Distance do vizinho menor ou igual à Feasible Distance local).",
+      "RD_vizinho > FD_local (Reported Distance do vizinho maior que a Feasible Distance local).",
+      "FD_local < RD_vizinho (Feasible Distance local estritamente menor que a Reported Distance do vizinho)."
+    ],
+    "answer": "RD_vizinho < FD_local (Reported Distance do vizinho estritamente menor que a Feasible Distance local).",
+    "explanation": "A Feasibility Condition exige que a Reported Distance anunciada pelo vizinho seja estritamente menor que a Feasible Distance local do roteador para qualificar o vizinho como Feasible Successor."
+  },
+  {
+    "question": "Qual é a diferença conceitual entre Feasible Distance (FD) e Reported Distance (RD / AD) na Topology Table do EIGRP?",
+    "options": [
+      "FD é a menor métrica total calculada localmente até o destino via Successor, enquanto RD é a métrica total que o vizinho informa ter a partir dele próprio até o destino.",
+      "FD é a métrica informada pelo vizinho, enquanto RD é a Administrative Distance fixa da rota na RIB.",
+      "FD aplica-se apenas a rotas externas (D EX), enquanto RD aplica-se apenas a rotas sumarizadas via Null0.",
+      "Não há diferença; ambos os termos designam exclusivamente o custo do enlace diretamente conectado."
+    ],
+    "answer": "FD é a menor métrica total calculada localmente até o destino via Successor, enquanto RD é a métrica total que o vizinho informa ter a partir dele próprio até o destino.",
+    "explanation": "A FD representa a melhor métrica total local até o prefixo de destino, ao passo que a RD (ou AD) é a distância total reportada pelo vizinho até o destino a partir dele."
+  },
+  {
+    "question": "No cenário prático da Topology Table apresentado no material para o destino 192.168.50.0/24, qual rota é eleita Successor e qual é a FD local fixada?",
+    "options": [
+      "A rota via R2, com métrica total de 3072, fixando a FD local em 3072.",
+      "A rota via R3, com métrica total de 3328, fixando a FD local em 2816.",
+      "A rota via R4, com métrica total de 3328, fixando a FD local em 3072.",
+      "A rota via R2, com métrica total de 2816, fixando a FD local em 256."
+    ],
+    "answer": "A rota via R2, com métrica total de 3072, fixando a FD local em 3072.",
+    "explanation": "No cenário prático para 192.168.50.0/24, o caminho via R2 tem a menor métrica total (3072), sendo eleito Successor, instalado na RIB e estabelecendo a FD local em 3072."
+  },
+  {
+    "question": "No mesmo cenário prático para 192.168.50.0/24, por que o vizinho R3 é qualificado como Feasible Successor mesmo tendo métrica total (3328) maior que a do Successor R2 (3072)?",
+    "options": [
+      "Porque a RD de R3 (2816) é estritamente menor que a FD local (3072), satisfazendo a Feasibility Condition.",
+      "Porque o custo do enlace entre R1 e R3 é zero na métrica larga do EIGRP.",
+      "Porque R3 possui Administrative Distance menor que R2 na tabela de roteamento.",
+      "Porque todo vizinho com métrica total até 3500 torna-se Feasible Successor automaticamente."
+    ],
+    "answer": "Porque a RD de R3 (2816) é estritamente menor que a FD local (3072), satisfazendo a Feasibility Condition.",
+    "explanation": "A Feasibility Condition avalia RD < FD, não a métrica total local; como R3 reporta RD = 2816 e a FD local é 3072 (2816 < 3072), R3 qualifica-se como Feasible Successor."
+  },
+  {
+    "question": "No cenário de 192.168.50.0/24, por que o vizinho R4 é rejeitado como Feasible Successor apesar de ter a mesma métrica total (3328) que R3?",
+    "options": [
+      "Porque sua RD é 3072, o que não é estritamente menor que a FD local de 3072 (RD = FD não satisfaz RD < FD).",
+      "Porque R4 anuncia a rota com Administrative Distance 170 em vez de 90.",
+      "Porque R4 está conectado pela interface Loopback0 sem pacotes Hello.",
+      "Porque o DUAL rejeita qualquer caminho com custo de enlace superior a 100."
+    ],
+    "answer": "Porque sua RD é 3072, o que não é estritamente menor que a FD local de 3072 (RD = FD não satisfaz RD < FD).",
+    "explanation": "Para ser Feasible Successor, exige-se estritamente RD < FD; como R4 apresenta RD = 3072 igual à FD local (3072), ele não atende à condição e não assume sem antes passar por ciclo de Query."
+  },
+  {
+    "question": "Qual é a prova lógica apresentada no material para demonstrar que RD_vizinho < FD_local impede loops sem necessidade de mapa topológico global?",
+    "options": [
+      "Se um vizinho alcançasse o destino passando pelo roteador local, sua RD seria FD_local mais o custo do retorno (RD > FD), logo RD < FD torna impossível esse caminho passar pelo roteador local.",
+      "Se RD < FD, o roteador local apaga a rota da RIB e força o vizinho a usar rota padrão para 0.0.0.0/0.",
+      "A igualdade RD = FD garante que o vizinho não possui rota alternativa para o mesmo prefixo.",
+      "O algoritmo DUAL exige que todo vizinho tenha RD igual a zero para evitar loops."
+    ],
+    "answer": "Se um vizinho alcançasse o destino passando pelo roteador local, sua RD seria FD_local mais o custo do retorno (RD > FD), logo RD < FD torna impossível esse caminho passar pelo roteador local.",
+    "explanation": "Caso um vizinho atingisse o destino passando pelo roteador local, sua distância reportada seria pelo menos a FD local somada ao custo até o nó local (RD > FD); portanto, RD < FD impede matematicamente esse ciclo."
+  },
+  {
+    "question": "O que acontece quando o enlace do Successor falha e existe um Feasible Successor qualificado para o prefixo?",
+    "options": [
+      "O Feasible Successor de menor métrica é promovido a Successor na RIB sem envio de Queries, mantendo a rota em estado Passive.",
+      "A rota entra obrigatoriamente em estado Active por 180 segundos antes de promover o Feasible Successor.",
+      "O roteador derruba todas as adjacências na interface e envia SIA-Query imediatamente.",
+      "O roteador descarta a rota e aguarda o próximo pacote Hello de 5 segundos para recalcular."
+    ],
+    "answer": "O Feasible Successor de menor métrica é promovido a Successor na RIB sem envio de Queries, mantendo a rota em estado Passive.",
+    "explanation": "Quando há Feasible Successor, o DUAL realiza a troca imediata para o melhor Feasible Successor sem disparar Queries, mantendo a convergência local em estado Passive."
+  },
+  {
+    "question": "Qual comando no material permite visualizar caminhos alternativos na Topology Table que não satisfizeram a Feasibility Condition (como o vizinho R4 no exemplo)?",
+    "options": [
+      "show ip eigrp topology all-links",
+      "show key chain EIGRP_CHAIN",
+      "show ip protocols | section Passive",
+      "undebug all"
+    ],
+    "answer": "show ip eigrp topology all-links",
+    "explanation": "No exemplo da Topology Table, caminhos que não qualificam como Feasible Successor (como R4) permanecem visíveis por meio de show ip eigrp topology all-links."
+  },
+  {
+    "question": "Qual é o impacto direto da existência de um Feasible Successor durante a falha do caminho primário (Successor) em uma topologia redundante?",
+    "options": [
+      "Permite failover imediato e convergência em milissegundos sem iniciar computação difusa (Queries) aos vizinhos.",
+      "Aumenta a Administrative Distance da rota interna de 90 para 170 para evitar loops.",
+      "Desativa o Split Horizon na interface de saída para forçar reenvio de Updates.",
+      "Exige a reconfiguração manual do eigrp router-id em todos os roteadores do AS."
+    ],
+    "answer": "Permite failover imediato e convergência em milissegundos sem iniciar computação difusa (Queries) aos vizinhos.",
+    "explanation": "Com um Feasible Successor pré-qualificado pela condição RD < FD, o roteador promove o caminho alternativo imediatamente sem precisar consultar os vizinhos via Queries."
+  },
+  {
+    "question": "Quando um roteador não possui Feasible Successor para uma rota cujo Successor falhou, o que ocorre no processo do DUAL?",
+    "options": [
+      "A rota passa do estado Passive para Active, o roteador envia pacotes Query confiáveis aos vizinhos e aguarda Replies antes de eleger um novo Successor.",
+      "A rota permanece em estado Passive e instala automaticamente uma rota estática para Null0 com AD 5.",
+      "O roteador ignora a falha do Successor e mantém a rota antiga na RIB indefinidamente.",
+      "O roteador altera o AS Number da instância EIGRP para forçar nova sincronização."
+    ],
+    "answer": "A rota passa do estado Passive para Active, o roteador envia pacotes Query confiáveis aos vizinhos e aguarda Replies antes de eleger um novo Successor.",
+    "explanation": "Sem Feasible Successor, o roteador transita a rota para Active, envia Queries aos vizinhos e aguarda os respectivos Replies para concluir o recálculo distribuído e retornar a Passive."
+  },
+  {
+    "question": "O que representam os estados Passive e Active no ciclo de vida de uma rota gerenciada pelo algoritmo DUAL no EIGRP?",
+    "options": [
+      "Passive indica rota estável (sem recálculo pendente por consulta), enquanto Active indica que o roteador perdeu o Successor sem Feasible Successor e está aguardando Replies às Queries enviadas.",
+      "Passive indica que a interface está bloqueada por passive-interface, enquanto Active indica que a interface está enviando pacotes Hello.",
+      "Passive aplica-se apenas a rotas externas (D EX), enquanto Active aplica-se apenas a rotas estáticas.",
+      "Passive indica rota travada por SIA, enquanto Active indica rota descartada para Null0."
+    ],
+    "answer": "Passive indica rota estável (sem recálculo pendente por consulta), enquanto Active indica que o roteador perdeu o Successor sem Feasible Successor e está aguardando Replies às Queries enviadas.",
+    "explanation": "No DUAL, o estado Passive corresponde à condição estável da rota, ao passo que Active ocorre quando não há Feasible Successor disponível e o roteador envia Queries e aguarda Replies antes de concluir o recálculo."
+  },
+  {
+    "question": "Em que condição exata uma rota transita de Passive para Active no EIGRP?",
+    "options": [
+      "Quando o caminho do Successor falha e não existe um Feasible Successor que atenda à Feasibility Condition (RD < FD).",
+      "Quando um vizinho envia um pacote Hello com Hold Time diferente do configurado localmente.",
+      "Quando uma rota é instalada na RIB com Administrative Distance igual a 5 para Null0.",
+      "Sempre que o roteador recebe um pacote Update com a flag End Of Table marcada."
+    ],
+    "answer": "Quando o caminho do Successor falha e não existe um Feasible Successor que atenda à Feasibility Condition (RD < FD).",
+    "explanation": "Se o Successor falha e não há Feasible Successor válido, a rota passa de Passive para Active para iniciar a computação difusa com envio de Queries aos vizinhos."
+  },
+  {
+    "question": "Como um roteador em estado Active trata os vizinhos adjacentes e as respostas recebidas durante a computação difusa?",
+    "options": [
+      "Registra os vizinhos adjacentes como pendentes de resposta, envia pacotes Query confiáveis (com Delay infinito) e aguarda os respectivos Replies em unicast antes de eleger um novo Successor e voltar a Passive.",
+      "Envia pacotes Reply em broadcast para todos os roteadores e retorna imediatamente a Passive sem aguardar respostas.",
+      "Desativa a interface de saída e aguarda 180 segundos sem enviar qualquer pacote Query.",
+      "Promove automaticamente o vizinho com maior Administrative Distance sem aguardar Replies."
+    ],
+    "answer": "Registra os vizinhos adjacentes como pendentes de resposta, envia pacotes Query confiáveis (com Delay infinito) e aguarda os respectivos Replies em unicast antes de eleger um novo Successor e voltar a Passive.",
+    "explanation": "Em estado Active, o roteador acompanha as respostas pendentes dos vizinhos, transmite Queries confiáveis com Delay infinito e aguarda Replies em unicast até concluir o recálculo e retornar a Passive."
+  },
+  {
+    "question": "Qual é o valor padrão do Active Timer no Cisco IOS / IOS-XE e em quanto tempo ocorre o primeiro disparo de SIA-Query?",
+    "options": [
+      "Active Timer padrão de 3 minutos (180 segundos), com envio de SIA-Query aos 90 segundos (metade do Active Timer).",
+      "Active Timer padrão de 15 segundos, com envio de SIA-Query aos 5 segundos.",
+      "Active Timer padrão de 60 segundos, com envio de SIA-Query aos 15 segundos.",
+      "Active Timer padrão de 10 minutos (600 segundos), com envio de SIA-Query aos 300 segundos."
+    ],
+    "answer": "Active Timer padrão de 3 minutos (180 segundos), com envio de SIA-Query aos 90 segundos (metade do Active Timer).",
+    "explanation": "O Active Timer padrão é de 3 minutos (180 segundos), e aos 90 segundos (50% do tempo) o roteador envia uma SIA-Query caso ainda não tenha recebido o Reply do vizinho."
+  },
+  {
+    "question": "Por que o EIGRP utiliza o mecanismo de sondagem SIA-Query / SIA-Reply em redes com múltiplos saltos em série?",
+    "options": [
+      "Para verificar se um vizinho intermediário ainda está ativo e aguardando respostas downstream, renovando a espera e evitando derrubar indevidamente a adjacência com ele.",
+      "Para substituir a necessidade de autenticação MD5 entre roteadores vizinhos.",
+      "Para permitir que rotas com RD igual à FD sejam promovidas a Successor sem Queries.",
+      "Para evitar que a rota Null0 seja criada quando há sumarização manual."
+    ],
+    "answer": "Para verificar se um vizinho intermediário ainda está ativo e aguardando respostas downstream, renovando a espera e evitando derrubar indevidamente a adjacência com ele.",
+    "explanation": "Em cadeias com vários saltos, um vizinho pode demorar para responder porque aguarda vizinhos mais distantes; o SIA-Query / SIA-Reply confirma que ele está operacional e renova o tempo de espera em vez de derrubar a adjacência precipitadamente."
+  },
+  {
+    "question": "O que ocorre quando um vizinho em estado Active responde SIA-Reply após receber uma SIA-Query aos 90 segundos?",
+    "options": [
+      "O roteador que enviou a consulta renova o temporizador de espera por mais 90 segundos (podendo ocorrer até o limite de 3 sondagens / 270 segundos adicionais em implementações modernas).",
+      "O roteador encerra imediatamente a adjacência com o vizinho e registra falha de sub-rede comum.",
+      "O vizinho passa a ter Administrative Distance 170 para todas as rotas internas.",
+      "A rota é removida permanentemente da Topology Table sem recálculo."
+    ],
+    "answer": "O roteador que enviou a consulta renova o temporizador de espera por mais 90 segundos (podendo ocorrer até o limite de 3 sondagens / 270 segundos adicionais em implementações modernas).",
+    "explanation": "Ao receber SIA-Reply indicando que o vizinho está ativo e aguardando respostas downstream, o roteador renova a janela de espera por mais 90 segundos, dentro dos limites de sondagem previstos."
+  },
+  {
+    "question": "O que acontece se o Active Timer expirar sem que o Reply chegue e o vizinho não responder adequadamente às sondagens?",
+    "options": [
+      "A rota entra em condição Stuck-in-Active (SIA) e o roteador derruba a adjacência com o(s) vizinho(s) que não responderam, registrando log como %DUAL-3-SIA.",
+      "O roteador mantém a adjacência ativa e altera automaticamente o AS Number do processo EIGRP.",
+      "O vizinho passa a ser tratado como Feasible Successor para o prefixo afetado.",
+      "A interface física entra automaticamente em modo shutdown."
+    ],
+    "answer": "A rota entra em condição Stuck-in-Active (SIA) e o roteador derruba a adjacência com o(s) vizinho(s) que não responderam, registrando log como %DUAL-3-SIA.",
+    "explanation": "Quando o prazo expira sem resposta válida, ocorre o estado Stuck-in-Active (SIA) com log %DUAL-3-SIA e o roteador encerra a adjacência com o vizinho travado/sem resposta."
+  },
+  {
+    "question": "Como a configuração de um roteador como EIGRP Stub (eigrp stub) impacta a propagação de Queries na rede?",
+    "options": [
+      "Os roteadores Hub ou de distribuição suprimem completamente o envio de Queries para o vizinho Stub, pois ele anuncia nos Hellos que não atua como trânsito.",
+      "O roteador Stub propaga todas as Queries recebidas para todos os vizinhos na malha principal.",
+      "O EIGRP Stub duplica o Active Timer de 180 segundos para 360 segundos em todos os vizinhos.",
+      "O EIGRP Stub desativa os pacotes Hello e usa apenas atualizações periódicas por broadcast."
+    ],
+    "answer": "Os roteadores Hub ou de distribuição suprimem completamente o envio de Queries para o vizinho Stub, pois ele anuncia nos Hellos que não atua como trânsito.",
+    "explanation": "Um roteador EIGRP Stub informa nos pacotes Hello que não é de trânsito, fazendo com que vizinhos Hub/distribuição não enviem Queries para ele, atuando como Query Boundary."
+  },
+  {
+    "question": "Como a sumarização manual atua como Query Boundary quando um roteador recebe uma Query para um prefixo específico dentro de um sumário?",
+    "options": [
+      "Se o roteador possui apenas a rota sumarizada cobrindo o prefixo e não tem o prefixo específico ativo, responde imediatamente com Reply de inalcançabilidade e não propaga a Query adiante.",
+      "Se o roteador tem o sumário, ele encaminha a Query para todos os vizinhos com métrica zero.",
+      "A sumarização impede que o roteador envie Reply, forçando o vizinho a aguardar o fim do Active Timer.",
+      "A sumarização converte automaticamente a Query em um pacote Hello multicast."
+    ],
+    "answer": "Se o roteador possui apenas a rota sumarizada cobrindo o prefixo e não tem o prefixo específico ativo, responde imediatamente com Reply de inalcançabilidade e não propaga a Query adiante.",
+    "explanation": "Na sumarização manual, se o roteador contém apenas a rota sumarizada sem o prefixo específico ativo, ele responde de imediato com Reply informando inalcançabilidade e bloqueia o avanço da Query."
+  },
+  {
+    "question": "O que ocorre quando um roteador recebe uma Query para um prefixo que não existe em sua Topology Table?",
+    "options": [
+      "Ele responde imediatamente com Reply de inalcançabilidade sem propagar a consulta para outros vizinhos.",
+      "Ele cria uma rota padrão para Null0 com Administrative Distance 90 e reenvia a Query.",
+      "Ele entra em estado Active por 90 segundos antes de responder.",
+      "Ele reinicia o processo EIGRP para descobrir o prefixo ausente."
+    ],
+    "answer": "Ele responde imediatamente com Reply de inalcançabilidade sem propagar a consulta para outros vizinhos.",
+    "explanation": "Quando um prefixo consultado não consta na Topology Table do roteador, ele responde prontamente com Reply de inalcançabilidade sem repassar a Query adiante."
+  },
+  {
+    "question": "Qual é o objetivo arquitetural de estabelecer Query Boundaries em uma rede EIGRP?",
+    "options": [
+      "Delimitar pontos onde a propagação de consultas (Queries) é interrompida para evitar tempestades de Queries na malha.",
+      "Substituir os pacotes Hello multicast por pacotes unicast a cada 180 segundos.",
+      "Forçar todos os roteadores da rede a operarem sem rota padrão 0.0.0.0/0.",
+      "Desabilitar a Feasibility Condition (RD < FD) em todos os roteadores de borda."
+    ],
+    "answer": "Delimitar pontos onde a propagação de consultas (Queries) é interrompida para evitar tempestades de Queries na malha.",
+    "explanation": "As boas práticas de arquitetura EIGRP evitam tempestades de Queries criando Query Boundaries — pontos que interrompem o repasse de consultas pela rede."
+  },
+  {
+    "question": "Como um roteador configurado com eigrp stub evita receber Queries de roteadores Hub ou de distribuição?",
+    "options": [
+      "Ele informa nos pacotes Hello que não atua como trânsito, fazendo com que Hub e distribuição suprimam completamente o envio de Queries para ele.",
+      "Ele altera a Administrative Distance das rotas internas de 90 para 5 nos pacotes Hello.",
+      "Ele bloqueia todos os pacotes Reply em unicast na interface de uplink.",
+      "Ele aumenta o Hold Time dos vizinhos para 180 segundos automaticamente."
+    ],
+    "answer": "Ele informa nos pacotes Hello que não atua como trânsito, fazendo com que Hub e distribuição suprimam completamente o envio de Queries para ele.",
+    "explanation": "Um roteador EIGRP Stub sinaliza nos pacotes Hello que não atua como trânsito, levando os vizinhos Hub ou de distribuição a suprimirem totalmente o envio de Queries para ele."
+  },
+  {
+    "question": "Quando um roteador possui apenas uma rota sumarizada (como 10.50.0.0/16) cobrindo um prefixo específico (como 10.50.12.0/24) sem o prefixo específico ativo, como ele responde a uma Query por esse prefixo específico?",
+    "options": [
+      "Responde imediatamente com um Reply informando que a rede é inalcançável e não propaga a Query adiante.",
+      "Encaminha a Query para todos os vizinhos na malha e aguarda 90 segundos pelo SIA-Query.",
+      "Instala automaticamente uma rota estática para 10.50.12.0/24 com AD 170.",
+      "Entra em estado Stuck-in-Active (SIA) e derruba a adjacência com o vizinho que enviou a Query."
+    ],
+    "answer": "Responde imediatamente com um Reply informando que a rede é inalcançável e não propaga a Query adiante.",
+    "explanation": "Na sumarização manual, se o roteador tem apenas a rota sumarizada cobrindo o destino sem o prefixo específico ativo, ele responde de imediato com Reply de inalcançabilidade e não propaga a Query adiante."
+  },
+  {
+    "question": "Qual é o comportamento de um roteador ao receber uma Query para um prefixo que não existe em sua Topology Table?",
+    "options": [
+      "Responde imediatamente com Reply de inalcançabilidade sem encaminhar a consulta para outros vizinhos.",
+      "Adiciona o prefixo como Feasible Successor e envia Update com métrica zero.",
+      "Retém a consulta até o fim do Active Timer de 3 minutos (180s).",
+      "Desativa o Split Horizon na interface onde recebeu a Query."
+    ],
+    "answer": "Responde imediatamente com Reply de inalcançabilidade sem encaminhar a consulta para outros vizinhos.",
+    "explanation": "Quando um prefixo consultado não consta na Topology Table, o roteador responde imediatamente com Reply de inalcançabilidade sem propagar a Query a outros vizinhos."
+  },
+  {
+    "question": "Qual rota local e com qual Administrative Distance o EIGRP instala automaticamente ao configurar sumarização manual em uma interface (summary-address)?",
+    "options": [
+      "Uma rota de descarte para Null0 com Administrative Distance 5.",
+      "Uma rota de descarte para Null0 com Administrative Distance 170.",
+      "Uma rota padrão 0.0.0.0/0 com Administrative Distance 90.",
+      "Uma rota para Loopback0 com Administrative Distance 1."
+    ],
+    "answer": "Uma rota de descarte para Null0 com Administrative Distance 5.",
+    "explanation": "Ao sumarizar prefixos em uma interface EIGRP com summary-address, o roteador instala automaticamente uma rota de descarte para Null0 com Administrative Distance 5."
+  },
+  {
+    "question": "No exemplo de sumarização apresentado no material, qual loop de pacotes ocorre sem a rota Null0 quando R1 sumariza 10.10.0.0/22 para R_CORE e possui rota padrão 0.0.0.0/0 apontando para R_CORE?",
+    "options": [
+      "Pacotes para uma sub-rede vaga dentro do bloco (como 10.10.3.50) chegam a R_CORE, vão para R1 pelo /22 e, sem o específico, retornam a R_CORE pela rota padrão 0.0.0.0/0 até o TTL expirar.",
+      "Pacotes para 10.10.0.0/24 são enviados para a interface Loopback0 em loop até o Hold Time expirar.",
+      "O R_CORE envia pacotes Hello multicast para 224.0.0.10 em loop contínuo a cada 5 segundos.",
+      "A rota externa D EX (AD 170) substitui a rota conectada na tabela de roteamento."
+    ],
+    "answer": "Pacotes para uma sub-rede vaga dentro do bloco (como 10.10.3.50) chegam a R_CORE, vão para R1 pelo /22 e, sem o específico, retornam a R_CORE pela rota padrão 0.0.0.0/0 até o TTL expirar.",
+    "explanation": "Sem a rota Null0, tráfego destinado a um endereço não alocado dentro do sumário (ex.: 10.10.3.50) é enviado por R_CORE a R1 (via /22) e devolvido por R1 a R_CORE pela rota padrão 0.0.0.0/0, gerando loop até expirar o TTL."
+  },
+  {
+    "question": "Como a rota 10.10.0.0/22 via Null0 (AD 5) impede o loop de encaminhamento para endereços não alocados dentro do sumário?",
+    "options": [
+      "Pela regra de Longest Prefix Match (/22 mais específico que 0.0.0.0/0), o roteador descarta localmente o pacote para o endereço vago em vez de devolvê-lo pela rota padrão.",
+      "Porque a rota Null0 altera a métrica de todas as rotas internas para infinita.",
+      "Porque o roteador bloqueia a chegada de pacotes IP na interface física de entrada.",
+      "Porque a AD 5 faz o roteador apagar a rota padrão 0.0.0.0/0 da RIB."
+    ],
+    "answer": "Pela regra de Longest Prefix Match (/22 mais específico que 0.0.0.0/0), o roteador descarta localmente o pacote para o endereço vago em vez de devolvê-lo pela rota padrão.",
+    "explanation": "Com a rota sumarizada via Null0 instalada localmente, o Longest Prefix Match faz o prefixo /22 prevalecer sobre 0.0.0.0/0, descartando imediatamente os pacotes destinados a sub-redes vagas dentro do bloco."
+  },
+  {
+    "question": "Onde o comando summary-address é configurado no EIGRP Named Mode para gerar a sumarização e a rota Null0?",
+    "options": [
+      "Dentro de af-interface <interface>, sob address-family ipv4 unicast autonomous-system <AS> no router eigrp <instancia>.",
+      "Dentro de topology base, sem especificar interface.",
+      "Diretamente na interface Loopback0 usando o comando ip summary-address eigrp.",
+      "No modo de configuração global com ip route summary."
+    ],
+    "answer": "Dentro de af-interface <interface>, sob address-family ipv4 unicast autonomous-system <AS> no router eigrp <instancia>.",
+    "explanation": "No Named Mode, a sumarização na interface é configurada com summary-address dentro de af-interface <interface>, sob address-family ipv4 unicast autonomous-system <AS> no processo EIGRP."
+  },
+  {
+    "question": "Qual é o risco de não utilizar sumarização ou contenção de Queries em uma malha EIGRP sem Feasible Successor quando ocorre falha de rota?",
+    "options": [
+      "A propagação ampla de Queries pode gerar tempestades de consultas e elevar o risco de rotas ficarem em estado Active ou Stuck-in-Active (SIA).",
+      "A Administrative Distance das rotas internas cai de 90 para 5 em todos os roteadores.",
+      "Os pacotes Update passam a dispensar confirmação confiável em todas as adjacências.",
+      "A interface física altera automaticamente seu endereço IP para 10.20.0.2/24."
+    ],
+    "answer": "A propagação ampla de Queries pode gerar tempestades de consultas e elevar o risco de rotas ficarem em estado Active ou Stuck-in-Active (SIA).",
+    "explanation": "Sem mecanismos de contenção como Query Boundaries, EIGRP Stub e sumarização, consultas sem Feasible Successor podem se espalhar amplamente e aumentar o risco de estados Active prolongados e SIA."
+  },
+  {
+    "question": "Quais são os três mecanismos de contenção de Queries destacados no material como parte da arquitetura de rede EIGRP?",
+    "options": [
+      "Roteadores EIGRP Stub (eigrp stub), sumarização manual na interface e filtragem de rotas (distribute-list / prefix-list).",
+      "Autenticação MD5, timers assimétricos e passive-interface em todas as interfaces.",
+      "Alteração de K-values (metric weights), AS mismatch e remoção da Loopback0.",
+      "Desativação do Split Horizon em enlaces ponto a ponto e aumento do Hold Time para 5 segundos."
+    ],
+    "answer": "Roteadores EIGRP Stub (eigrp stub), sumarização manual na interface e filtragem de rotas (distribute-list / prefix-list).",
+    "explanation": "O material destaca como mecanismos de contenção de Queries: roteadores EIGRP Stub (eigrp stub), sumarização manual na interface e filtro de rotas (distribute-list / prefix-list)."
+  },
+   {
+    "question": "Qual é a Administrative Distance padrão das rotas externas (D EX) no EIGRP em comparação às rotas internas (D)?",
+    "options": [
+      "Rotas externas (D EX) possuem Administrative Distance padrão de 170, enquanto rotas internas (D) possuem Administrative Distance padrão de 90.",
+      "Rotas externas (D EX) possuem Administrative Distance padrão de 90, enquanto rotas internas (D) possuem Administrative Distance padrão de 170.",
+      "Rotas externas (D EX) possuem Administrative Distance padrão de 5, enquanto rotas internas (D) possuem Administrative Distance padrão de 110.",
+      "Ambas as rotas possuem Administrative Distance padrão de 120 na tabela de roteamento."
+    ],
+    "answer": "Rotas externas (D EX) possuem Administrative Distance padrão de 170, enquanto rotas internas (D) possuem Administrative Distance padrão de 90.",
+    "explanation": "Rotas redistribuídas de outros domínios entram no EIGRP como externas (D EX) com Administrative Distance padrão de 170, superior à AD 90 das rotas internas (D)."
+  },
+  {
+    "question": "Qual campo presente nos pacotes Update de rotas externas (D EX) o EIGRP utiliza nativamente para prevenir loops de roteamento externo?",
+    "options": [
+      "Originating Router-ID (External Router-ID), que identifica o Router-ID do roteador EIGRP que redistribuiu originalmente a rota para o AS.",
+      "Hold Time de 15 segundos enviado nos pacotes Hello multicast.",
+      "Sequence Number igual a zero na sincronização inicial de tabela.",
+      "Administrative Distance igual a 5 configurada na interface Null0."
+    ],
+    "answer": "Originating Router-ID (External Router-ID), que identifica o Router-ID do roteador EIGRP que redistribuiu originalmente a rota para o AS.",
+    "explanation": "Todo pacote Update de rota externa (D EX) carrega o Originating Router-ID, registrando o Router-ID do roteador que injetou a rota no domínio EIGRP."
+  },
+  {
+    "question": "O que um roteador EIGRP faz ao receber uma rota externa (D EX) cujo Originating Router-ID é idêntico ao seu próprio eigrp router-id?",
+    "options": [
+      "Descarta silenciosamente a rota e não a instala na Topology Table nem na RIB.",
+      "Instala a rota com Administrative Distance 90 e envia um pacote SIA-Query.",
+      "Altera o Originating Router-ID da rota para 0.0.0.0 e a propaga para todos os vizinhos.",
+      "Derruba imediatamente a adjacência com o vizinho por falha de autenticação."
+    ],
+    "answer": "Descarta silenciosamente a rota e não a instala na Topology Table nem na RIB.",
+    "explanation": "Como regra nativa de prevenção de loop em rotas externas, o roteador descarta silenciosamente qualquer rota D EX recebida cujo Originating Router-ID coincida com o seu próprio Router-ID."
+  },
+  {
+    "question": "Qual é o impacto operacional de configurar Router-IDs duplicados entre roteadores EIGRP quando existem rotas externas redistribuídas na rede?",
+    "options": [
+      "A adjacência entre vizinhos diretos continua funcionando, mas a propagação de rotas externas falha quando um anúncio passa por um roteador com o mesmo Router-ID do roteador que originou a rota.",
+      "A adjacência entre vizinhos diretos é bloqueada imediatamente com erro de Router-ID mismatch nos pacotes Hello.",
+      "Todas as rotas internas (D) passam a ser instaladas como D EX com Administrative Distance 170.",
+      "O Split Horizon é desativado automaticamente em todas as interfaces físicas."
+    ],
+    "answer": "A adjacência entre vizinhos diretos continua funcionando, mas a propagação de rotas externas falha quando um anúncio passa por um roteador com o mesmo Router-ID do roteador que originou a rota.",
+    "explanation": "Router-IDs duplicados não impedem a adjacência no EIGRP, mas quebram a aceitação de rotas externas sempre que um roteador recebe uma rota D EX com Originating Router-ID igual ao seu próprio RID."
+  },
+  {
+    "question": "Em um cenário de redistribuição bidirecional entre EIGRP e OSPF com dois roteadores de borda (ASBR-1 e ASBR-2), por que uma rota nativa do EIGRP (AD 90) redistribuída para o OSPF (AD 110) pode gerar loop de domínio?",
+    "options": [
+      "Porque se o enlace interno EIGRP falhar ou a política preferir o caminho redistribuído, o ASBR-2 pode aprender a rota via OSPF (AD 110) e redistribuí-la de volta para o EIGRP como D EX.",
+      "Porque o OSPF possui Administrative Distance 170, maior que a do EIGRP externo.",
+      "Porque o EIGRP não utiliza pacotes Update confiáveis em roteadores de borda.",
+      "Porque a rota Null0 com AD 5 bloqueia todas as rotas internas do EIGRP na borda."
+    ],
+    "answer": "Porque se o enlace interno EIGRP falhar ou a política preferir o caminho redistribuído, o ASBR-2 pode aprender a rota via OSPF (AD 110) e redistribuí-la de volta para o EIGRP como D EX.",
+    "explanation": "Ao redistribuir uma rota EIGRP (AD 90) para o OSPF (AD 110), o segundo ASBR pode recebê-la pelo OSPF e reinjetá-la no EIGRP se o caminho interno falhar ou perder preferência, criando feedback de rota."
+  },
+  {
+    "question": "Quais controles de borda são recomendados para prevenir loops em cenários de redistribuição bidirecional envolvendo EIGRP?",
+    "options": [
+      "Uso de Route Tags (route-map com set tag / match tag), filtragem explícita por prefix-list e garantia de eigrp router-id único em cada roteador.",
+      "Desativação do Split Horizon em todas as interfaces Ethernet e uso de timers assimétricos.",
+      "Configuração de passive-interface nas interfaces de interligação entre os ASBRs.",
+      "Alteração dos K-values apenas em um dos roteadores de borda."
+    ],
+    "answer": "Uso de Route Tags (route-map com set tag / match tag), filtragem explícita por prefix-list e garantia de eigrp router-id único em cada roteador.",
+    "explanation": "Os controles obrigatórios em redistribuição incluem marcar rotas com Route Tags (route-map) para impedir reentrada, filtrar prefixos com prefix-list e manter Router-IDs únicos."
+  },
+  {
+    "question": "Em topologias multicaminho redundantes, como o EIGRP alcança convergência imediata sem envio de Queries após a falha do caminho principal?",
+    "options": [
+      "Quando existe um Feasible Successor pré-aprovado na Topology Table atendendo estritamente à condição RD < FD, permitindo promoção local imediata em estado Passive.",
+      "Quando todos os caminhos alternativos possuem Reported Distance igual à Feasible Distance (RD = FD).",
+      "Quando o roteador aguarda o término do Active Timer de 180 segundos antes de instalar o backup.",
+      "Quando o roteador desativa o algoritmo DUAL e opera apenas com rotas estáticas."
+    ],
+    "answer": "Quando existe um Feasible Successor pré-aprovado na Topology Table atendendo estritamente à condição RD < FD, permitindo promoção local imediata em estado Passive.",
+    "explanation": "Em redes multicaminho, a presença de um Feasible Successor (RD < FD) permite que o DUAL promova o caminho de contingência instantaneamente na RIB sem precisar enviar Queries."
+  },
+  {
+    "question": "Por que uma rota externa redistribuída do OSPF (AD 110) para o EIGRP pelo ASBR-1 (entrando como D EX com AD 170) não é preferida pelo ASBR-2 quando o ASBR-2 também alcança essa rota diretamente pelo OSPF?",
+    "options": [
+      "Porque a Administrative Distance nativa do OSPF (110) no ASBR-2 é menor que a Administrative Distance da rota externa EIGRP (170).",
+      "Porque rotas D EX têm métrica infinita por padrão em todos os roteadores do AS.",
+      "Porque o ASBR-2 descarta pacotes Update vindos do ASBR-1 devido ao Split Horizon.",
+      "Porque a rota externa EIGRP é instalada automaticamente apontando para Null0."
+    ],
+    "answer": "Porque a Administrative Distance nativa do OSPF (110) no ASBR-2 é menor que a Administrative Distance da rota externa EIGRP (170).",
+    "explanation": "Como o ASBR-2 já conhece a rota via OSPF com AD 110 e a rota aprendida via EIGRP externo possui AD 170 (110 < 170), a menor Administrative Distance protege o ASBR-2 nesse sentido."
+  },
+  {
+    "question": "Como a garantia de unicidade do eigrp router-id (via Loopback0 ou configuração explícita) contribui para a estabilidade em topologias multicaminho com redistribuição?",
+    "options": [
+      "Assegura que a verificação do Originating Router-ID descarte apenas rotas externas que realmente retornaram ao roteador de origem, sem descartar legitimamente rotas redistribuídas por outro roteador.",
+      "Garante que todos os roteadores compartilhem a mesma Feasible Distance para qualquer prefixo externo.",
+      "Permite que pacotes Hello sejam enviados sem endereço IP primário na interface.",
+      "Reduz o Active Timer de 180 segundos para 5 segundos em enlaces redundantes."
+    ],
+    "answer": "Assegura que a verificação do Originating Router-ID descarte apenas rotas externas que realmente retornaram ao roteador de origem, sem descartar legitimamente rotas redistribuídas por outro roteador.",
+    "explanation": "Com Router-IDs únicos e determinísticos, o mecanismo de Originating Router-ID bloqueia apenas ciclos reais de retorno ao roteador que redistribuiu a rota, sem falso descarte em outros nós."
+  },
+  {
+    "question": "No plano de validação em bancada multi-roteador (R01, R02, R03 e R04) descrito nos Próximos Passos do documento, qual parâmetro é manipulado para testar rotas que atendem ou falham na Feasibility Condition?",
+    "options": [
+      "Manipulação controlada de Delay para observar na prática caminhos que qualificam como Feasible Successor (RD < FD) e caminhos rejeitados.",
+      "Alteração do número de Autonomous System em cada roteador para isolar cada enlace.",
+      "Ativação de passive-interface em todas as interfaces físicas dos quatro roteadores.",
+      "Remoção de todas as interfaces Loopback0 para forçar Router-ID 0.0.0.0."
+    ],
+    "answer": "Manipulação controlada de Delay para observar na prática caminhos que qualificam como Feasible Successor (RD < FD) e caminhos rejeitados.",
+    "explanation": "Nos Próximos Passos do documento, a validação multicaminho prevê a manipulação controlada de Delay entre R01, R02, R03 e R04 para testar caminhos que atendem ou falham na Feasibility Condition (RD < FD)."
+  }
+
+
+      // 👉 Adicione mais questões aqui
+    ];
+
+    // Randomiza ordem das questões
+    quizData.sort(() => Math.random() - 0.5);
+
+    let currentQuestionIndex = 0;
+    let score = 0;
+    let timer;
+    const totalTime = 75 * 60;
+    
+    // Armazena as respostas do usuário para revisão
+    let userAnswers = [];
+
+    const startScreen = document.getElementById("start-screen");
+    const quizScreen = document.getElementById("quiz-screen");
+    const resultScreen = document.getElementById("result-screen");
+    const questionTextEl = document.getElementById("question-text");
+    const optionsContainer = document.getElementById("options");
+    const nextBtn = document.getElementById("next-btn");
+    const scoreEl = document.getElementById("score");
+    const questionNumberEl = document.getElementById("question-number");
+    const timerEl = document.getElementById("timer");
+    const reviewEl = document.getElementById("review");
+
+const SIMULADO_ID = "teste01";
+const SIMULADO_TITULO = document.title || "Simulado";
+let startTime = null;
+let currentUserName = "";
+
+// Helpers para salvar resultados no LocalStorage
+function formatSeconds(s) {
+  const m = Math.floor(s / 60);
+  const r = s % 60;
+  return `${String(m).padStart(2, "0")}:${String(r).padStart(2, "0")}`;
+}
+function saveResult(record) {
+  try {
+    const raw = localStorage.getItem("simulados");
+    const arr = raw ? JSON.parse(raw) : [];
+    arr.push(record);
+    localStorage.setItem("simulados", JSON.stringify(arr));
+  } catch (e) { console.warn("Falha ao salvar resultado:", e); }
+}
+
+
+    function startQuiz() {
+  const nameInput = document.getElementById("user-name");
+  const nameVal = (nameInput?.value || "").trim();
+  if (!nameVal) { alert("Por favor, informe seu nome antes de iniciar."); return; }
+  currentUserName = nameVal;
+  startTime = Date.now();
+      startScreen.classList.add("hidden");
+      quizScreen.classList.remove("hidden");
+      showQuestion();
+      startTimer();
+    }
+
+    function startTimer() {
+      let timeLeft = totalTime;
+      timer = setInterval(() => {
+        const minutes = Math.floor(timeLeft / 60);
+        const seconds = timeLeft % 60;
+        timerEl.textContent = `Tempo: ${minutes}:${seconds < 10 ? "0" : ""}${seconds}`;
+        if (timeLeft-- <= 0) {
+          clearInterval(timer);
+          showResults();
+        }
+      }, 1000);
+    }
+
+    function updateProgressBar() {
+      const progress = ((currentQuestionIndex + 1) / quizData.length) * 100;
+      document.getElementById('progress-bar').style.width = `${progress}%`;
+    }
+
+    function showQuestion() {
+      const q = quizData[currentQuestionIndex];
+      questionNumberEl.textContent = `${currentQuestionIndex+1}/${quizData.length}`;
+      questionTextEl.textContent = q.question;
+      optionsContainer.innerHTML = '';
+
+      const shuffled = [...q.options].sort(() => Math.random() - 0.5);
+      shuffled.forEach(opt => {
+        const b = document.createElement("button");
+        b.textContent = opt;
+        b.classList.add("quiz-option","w-full","text-left","p-4","border-2","rounded-lg","transition-colors","duration-200","hover:bg-blue-100","hover:border-blue-400");
+        b.onclick = () => selectOption(b, opt);
+        optionsContainer.appendChild(b);
+      });
+
+      nextBtn.textContent = currentQuestionIndex === quizData.length - 1 ? "Ver Resultados" : "Próxima Questão";
+      nextBtn.disabled = true;
+
+      updateProgressBar();
+    }
+
+    function selectOption(button, selected) {
+      const q = quizData[currentQuestionIndex];
+      const buttons = document.querySelectorAll(".quiz-option");
+
+      buttons.forEach(b => b.disabled = true);
+
+      // Armazena a resposta do usuário para a revisão
+      userAnswers[currentQuestionIndex] = selected;
+
+      if (selected === q.answer) {
+        button.classList.add("bg-green-200","border-green-600");
+        score++;
+      } else {
+        button.classList.add("bg-red-200","border-red-600");
+        buttons.forEach(b => {
+          if (b.textContent === q.answer) b.classList.add("bg-green-200","border-green-600");
+        });
+      }
+
+      nextBtn.disabled = false;
+    }
+
+    function nextQuestion() {
+      currentQuestionIndex++;
+      if (currentQuestionIndex < quizData.length) {
+        showQuestion();
+      } else {
+        showResults();
+      }
+    }
+
+    function showResults() {
+  const endTime = Date.now();
+  const timeSpentSeconds = startTime ? Math.round((endTime - startTime) / 1000) : 0;
+  const resultRecord = {
+    id: String(Date.now()),
+    simuladoId: SIMULADO_ID,
+    simuladoTitle: SIMULADO_TITULO,
+    name: currentUserName,
+    score: score,
+    total: quizData.length,
+    percent: quizData.length ? (score / quizData.length) * 100 : 0,
+    timeSeconds: timeSpentSeconds,
+    timeFormatted: formatSeconds(timeSpentSeconds),
+    date: new Date().toISOString()
+  };
+  saveResult(resultRecord);
+      clearInterval(timer);
+      quizScreen.classList.add("hidden");
+      resultScreen.classList.remove("hidden");
+
+      const pct = quizData.length ? Math.round((score/quizData.length)*100) : 0;
+scoreEl.textContent = `Você acertou ${score} de ${quizData.length} questões (${pct}%). Tempo: ${formatSeconds(timeSpentSeconds)}.`;
+
+      reviewEl.innerHTML = quizData.map((q, i) => {
+        const isCorrect = userAnswers[i] === q.answer;
+        const resultClass = isCorrect ? "bg-green-100 border-green-600" : "bg-red-100 border-red-600";
+        return `
+          <div class="p-4 border rounded-lg ${resultClass}">
+            <p class="font-semibold">Q${i+1}: ${q.question}</p>
+            <p class="text-sm">Sua resposta: <span class="font-semibold">${userAnswers[i] || 'Não respondida'}</span></p>
+            <p class="text-sm">Resposta correta: <span class="font-semibold">${q.answer}</span></p>
+            <p class="text-slate-600 text-sm mt-1">${q.explanation}</p>
+          </div>
+        `;
+      }).join('');
+    }
+  </script>
+</body>
+</html>

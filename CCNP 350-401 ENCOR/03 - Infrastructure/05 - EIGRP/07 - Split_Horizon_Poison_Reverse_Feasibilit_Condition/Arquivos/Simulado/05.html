@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Simulado de EIGRP - Prevenção de Loops em Rotas Externas (D EX) e Convergência Multicaminho</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-50 flex items-center justify-center min-h-screen p-6">
+
+  <div class="w-full max-w-2xl bg-white shadow-lg rounded-xl p-6">
+    <div id="start-screen" class="text-center">
+      <h1 class="text-2xl font-bold mb-4">Simulado de EIGRP - Prevenção de Loops em Rotas Externas (D EX) e Convergência Multicaminho</h1>
+      <p class="mb-6 text-slate-600">Este simulado contém 10 questões sobre  EIGRP - Prevenção de Loops em Rotas Externas (D EX) e Convergência Multicaminho. Você terá 10 minutos para concluir.</p>
+      <div class="max-w-sm mx-auto mb-4">
+  <label for="user-name" class="block text-left text-sm font-medium text-slate-700 mb-1">Seu nome</label>
+  <input id="user-name" type="text" placeholder="Digite seu nome" class="w-full px-3 py-2 rounded-lg border" />
+</div>
+<button onclick="startQuiz()" class="px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700">Iniciar</button>
+    </div>
+
+    <div id="quiz-screen" class="hidden">
+      <div class="flex justify-between items-center mb-4">
+        <span id="timer" class="font-semibold text-slate-700">Tempo: 10:00</span>
+        <span id="question-number" class="font-semibold text-slate-700">1</span>
+      </div>
+
+      <div class="w-full bg-slate-200 rounded-full h-3 mb-6">
+        <div id="progress-bar" class="bg-blue-600 h-3 rounded-full transition-all duration-500" style="width: 0%"></div>
+      </div>
+
+      <h2 id="question-text" class="text-lg font-semibold mb-4"></h2>
+      <div id="options" class="space-y-3"></div>
+      <button id="next-btn" onclick="nextQuestion()" disabled class="mt-6 px-5 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700">Próxima Questão</button>
+    </div>
+
+    <div id="result-screen" class="hidden text-center">
+      <h2 class="text-2xl font-bold mb-4">Resultado</h2>
+      <p id="score" class="mb-4 text-lg"></p>
+      <div id="review" class="text-left space-y-4"></div>
+      <button onclick="location.reload()" class="mt-6 px-6 py-3 bg-green-600 text-white rounded-lg hover:bg-green-700">Refazer Simulado</button>
+    </div>
+  </div>
+
+  <script>
+    const quizData = [
+ {
+    "question": "Qual é a Administrative Distance padrão das rotas externas (D EX) no EIGRP em comparação às rotas internas (D)?",
+    "options": [
+      "Rotas externas (D EX) possuem Administrative Distance padrão de 170, enquanto rotas internas (D) possuem Administrative Distance padrão de 90.",
+      "Rotas externas (D EX) possuem Administrative Distance padrão de 90, enquanto rotas internas (D) possuem Administrative Distance padrão de 170.",
+      "Rotas externas (D EX) possuem Administrative Distance padrão de 5, enquanto rotas internas (D) possuem Administrative Distance padrão de 110.",
+      "Ambas as rotas possuem Administrative Distance padrão de 120 na tabela de roteamento."
+    ],
+    "answer": "Rotas externas (D EX) possuem Administrative Distance padrão de 170, enquanto rotas internas (D) possuem Administrative Distance padrão de 90.",
+    "explanation": "Rotas redistribuídas de outros domínios entram no EIGRP como externas (D EX) com Administrative Distance padrão de 170, superior à AD 90 das rotas internas (D)."
+  },
+  {
+    "question": "Qual campo presente nos pacotes Update de rotas externas (D EX) o EIGRP utiliza nativamente para prevenir loops de roteamento externo?",
+    "options": [
+      "Originating Router-ID (External Router-ID), que identifica o Router-ID do roteador EIGRP que redistribuiu originalmente a rota para o AS.",
+      "Hold Time de 15 segundos enviado nos pacotes Hello multicast.",
+      "Sequence Number igual a zero na sincronização inicial de tabela.",
+      "Administrative Distance igual a 5 configurada na interface Null0."
+    ],
+    "answer": "Originating Router-ID (External Router-ID), que identifica o Router-ID do roteador EIGRP que redistribuiu originalmente a rota para o AS.",
+    "explanation": "Todo pacote Update de rota externa (D EX) carrega o Originating Router-ID, registrando o Router-ID do roteador que injetou a rota no domínio EIGRP."
+  },
+  {
+    "question": "O que um roteador EIGRP faz ao receber uma rota externa (D EX) cujo Originating Router-ID é idêntico ao seu próprio eigrp router-id?",
+    "options": [
+      "Descarta silenciosamente a rota e não a instala na Topology Table nem na RIB.",
+      "Instala a rota com Administrative Distance 90 e envia um pacote SIA-Query.",
+      "Altera o Originating Router-ID da rota para 0.0.0.0 e a propaga para todos os vizinhos.",
+      "Derruba imediatamente a adjacência com o vizinho por falha de autenticação."
+    ],
+    "answer": "Descarta silenciosamente a rota e não a instala na Topology Table nem na RIB.",
+    "explanation": "Como regra nativa de prevenção de loop em rotas externas, o roteador descarta silenciosamente qualquer rota D EX recebida cujo Originating Router-ID coincida com o seu próprio Router-ID."
+  },
+  {
+    "question": "Qual é o impacto operacional de configurar Router-IDs duplicados entre roteadores EIGRP quando existem rotas externas redistribuídas na rede?",
+    "options": [
+      "A adjacência entre vizinhos diretos continua funcionando, mas a propagação de rotas externas falha quando um anúncio passa por um roteador com o mesmo Router-ID do roteador que originou a rota.",
+      "A adjacência entre vizinhos diretos é bloqueada imediatamente com erro de Router-ID mismatch nos pacotes Hello.",
+      "Todas as rotas internas (D) passam a ser instaladas como D EX com Administrative Distance 170.",
+      "O Split Horizon é desativado automaticamente em todas as interfaces físicas."
+    ],
+    "answer": "A adjacência entre vizinhos diretos continua funcionando, mas a propagação de rotas externas falha quando um anúncio passa por um roteador com o mesmo Router-ID do roteador que originou a rota.",
+    "explanation": "Router-IDs duplicados não impedem a adjacência no EIGRP, mas quebram a aceitação de rotas externas sempre que um roteador recebe uma rota D EX com Originating Router-ID igual ao seu próprio RID."
+  },
+  {
+    "question": "Em um cenário de redistribuição bidirecional entre EIGRP e OSPF com dois roteadores de borda (ASBR-1 e ASBR-2), por que uma rota nativa do EIGRP (AD 90) redistribuída para o OSPF (AD 110) pode gerar loop de domínio?",
+    "options": [
+      "Porque se o enlace interno EIGRP falhar ou a política preferir o caminho redistribuído, o ASBR-2 pode aprender a rota via OSPF (AD 110) e redistribuí-la de volta para o EIGRP como D EX.",
+      "Porque o OSPF possui Administrative Distance 170, maior que a do EIGRP externo.",
+      "Porque o EIGRP não utiliza pacotes Update confiáveis em roteadores de borda.",
+      "Porque a rota Null0 com AD 5 bloqueia todas as rotas internas do EIGRP na borda."
+    ],
+    "answer": "Porque se o enlace interno EIGRP falhar ou a política preferir o caminho redistribuído, o ASBR-2 pode aprender a rota via OSPF (AD 110) e redistribuí-la de volta para o EIGRP como D EX.",
+    "explanation": "Ao redistribuir uma rota EIGRP (AD 90) para o OSPF (AD 110), o segundo ASBR pode recebê-la pelo OSPF e reinjetá-la no EIGRP se o caminho interno falhar ou perder preferência, criando feedback de rota."
+  },
+  {
+    "question": "Quais controles de borda são recomendados para prevenir loops em cenários de redistribuição bidirecional envolvendo EIGRP?",
+    "options": [
+      "Uso de Route Tags (route-map com set tag / match tag), filtragem explícita por prefix-list e garantia de eigrp router-id único em cada roteador.",
+      "Desativação do Split Horizon em todas as interfaces Ethernet e uso de timers assimétricos.",
+      "Configuração de passive-interface nas interfaces de interligação entre os ASBRs.",
+      "Alteração dos K-values apenas em um dos roteadores de borda."
+    ],
+    "answer": "Uso de Route Tags (route-map com set tag / match tag), filtragem explícita por prefix-list e garantia de eigrp router-id único em cada roteador.",
+    "explanation": "Os controles obrigatórios em redistribuição incluem marcar rotas com Route Tags (route-map) para impedir reentrada, filtrar prefixos com prefix-list e manter Router-IDs únicos."
+  },
+  {
+    "question": "Em topologias multicaminho redundantes, como o EIGRP alcança convergência imediata sem envio de Queries após a falha do caminho principal?",
+    "options": [
+      "Quando existe um Feasible Successor pré-aprovado na Topology Table atendendo estritamente à condição RD < FD, permitindo promoção local imediata em estado Passive.",
+      "Quando todos os caminhos alternativos possuem Reported Distance igual à Feasible Distance (RD = FD).",
+      "Quando o roteador aguarda o término do Active Timer de 180 segundos antes de instalar o backup.",
+      "Quando o roteador desativa o algoritmo DUAL e opera apenas com rotas estáticas."
+    ],
+    "answer": "Quando existe um Feasible Successor pré-aprovado na Topology Table atendendo estritamente à condição RD < FD, permitindo promoção local imediata em estado Passive.",
+    "explanation": "Em redes multicaminho, a presença de um Feasible Successor (RD < FD) permite que o DUAL promova o caminho de contingência instantaneamente na RIB sem precisar enviar Queries."
+  },
+  {
+    "question": "Por que uma rota externa redistribuída do OSPF (AD 110) para o EIGRP pelo ASBR-1 (entrando como D EX com AD 170) não é preferida pelo ASBR-2 quando o ASBR-2 também alcança essa rota diretamente pelo OSPF?",
+    "options": [
+      "Porque a Administrative Distance nativa do OSPF (110) no ASBR-2 é menor que a Administrative Distance da rota externa EIGRP (170).",
+      "Porque rotas D EX têm métrica infinita por padrão em todos os roteadores do AS.",
+      "Porque o ASBR-2 descarta pacotes Update vindos do ASBR-1 devido ao Split Horizon.",
+      "Porque a rota externa EIGRP é instalada automaticamente apontando para Null0."
+    ],
+    "answer": "Porque a Administrative Distance nativa do OSPF (110) no ASBR-2 é menor que a Administrative Distance da rota externa EIGRP (170).",
+    "explanation": "Como o ASBR-2 já conhece a rota via OSPF com AD 110 e a rota aprendida via EIGRP externo possui AD 170 (110 < 170), a menor Administrative Distance protege o ASBR-2 nesse sentido."
+  },
+  {
+    "question": "Como a garantia de unicidade do eigrp router-id (via Loopback0 ou configuração explícita) contribui para a estabilidade em topologias multicaminho com redistribuição?",
+    "options": [
+      "Assegura que a verificação do Originating Router-ID descarte apenas rotas externas que realmente retornaram ao roteador de origem, sem descartar legitimamente rotas redistribuídas por outro roteador.",
+      "Garante que todos os roteadores compartilhem a mesma Feasible Distance para qualquer prefixo externo.",
+      "Permite que pacotes Hello sejam enviados sem endereço IP primário na interface.",
+      "Reduz o Active Timer de 180 segundos para 5 segundos em enlaces redundantes."
+    ],
+    "answer": "Assegura que a verificação do Originating Router-ID descarte apenas rotas externas que realmente retornaram ao roteador de origem, sem descartar legitimamente rotas redistribuídas por outro roteador.",
+    "explanation": "Com Router-IDs únicos e determinísticos, o mecanismo de Originating Router-ID bloqueia apenas ciclos reais de retorno ao roteador que redistribuiu a rota, sem falso descarte em outros nós."
+  },
+  {
+    "question": "No plano de validação em bancada multi-roteador (R01, R02, R03 e R04) descrito nos Próximos Passos do documento, qual parâmetro é manipulado para testar rotas que atendem ou falham na Feasibility Condition?",
+    "options": [
+      "Manipulação controlada de Delay para observar na prática caminhos que qualificam como Feasible Successor (RD < FD) e caminhos rejeitados.",
+      "Alteração do número de Autonomous System em cada roteador para isolar cada enlace.",
+      "Ativação de passive-interface em todas as interfaces físicas dos quatro roteadores.",
+      "Remoção de todas as interfaces Loopback0 para forçar Router-ID 0.0.0.0."
+    ],
+    "answer": "Manipulação controlada de Delay para observar na prática caminhos que qualificam como Feasible Successor (RD < FD) e caminhos rejeitados.",
+    "explanation": "Nos Próximos Passos do documento, a validação multicaminho prevê a manipulação controlada de Delay entre R01, R02, R03 e R04 para testar caminhos que atendem ou falham na Feasibility Condition (RD < FD)."
+  }
+
+
+      // 👉 Adicione mais questões aqui
+    ];
+
+    // Randomiza ordem das questões
+    quizData.sort(() => Math.random() - 0.5);
+
+    let currentQuestionIndex = 0;
+    let score = 0;
+    let timer;
+    const totalTime = 10 * 60;
+    
+    // Armazena as respostas do usuário para revisão
+    let userAnswers = [];
+
+    const startScreen = document.getElementById("start-screen");
+    const quizScreen = document.getElementById("quiz-screen");
+    const resultScreen = document.getElementById("result-screen");
+    const questionTextEl = document.getElementById("question-text");
+    const optionsContainer = document.getElementById("options");
+    const nextBtn = document.getElementById("next-btn");
+    const scoreEl = document.getElementById("score");
+    const questionNumberEl = document.getElementById("question-number");
+    const timerEl = document.getElementById("timer");
+    const reviewEl = document.getElementById("review");
+
+const SIMULADO_ID = "teste01";
+const SIMULADO_TITULO = document.title || "Simulado";
+let startTime = null;
+let currentUserName = "";
+
+// Helpers para salvar resultados no LocalStorage
+function formatSeconds(s) {
+  const m = Math.floor(s / 60);
+  const r = s % 60;
+  return `${String(m).padStart(2, "0")}:${String(r).padStart(2, "0")}`;
+}
+function saveResult(record) {
+  try {
+    const raw = localStorage.getItem("simulados");
+    const arr = raw ? JSON.parse(raw) : [];
+    arr.push(record);
+    localStorage.setItem("simulados", JSON.stringify(arr));
+  } catch (e) { console.warn("Falha ao salvar resultado:", e); }
+}
+
+
+    function startQuiz() {
+  const nameInput = document.getElementById("user-name");
+  const nameVal = (nameInput?.value || "").trim();
+  if (!nameVal) { alert("Por favor, informe seu nome antes de iniciar."); return; }
+  currentUserName = nameVal;
+  startTime = Date.now();
+      startScreen.classList.add("hidden");
+      quizScreen.classList.remove("hidden");
+      showQuestion();
+      startTimer();
+    }
+
+    function startTimer() {
+      let timeLeft = totalTime;
+      timer = setInterval(() => {
+        const minutes = Math.floor(timeLeft / 60);
+        const seconds = timeLeft % 60;
+        timerEl.textContent = `Tempo: ${minutes}:${seconds < 10 ? "0" : ""}${seconds}`;
+        if (timeLeft-- <= 0) {
+          clearInterval(timer);
+          showResults();
+        }
+      }, 1000);
+    }
+
+    function updateProgressBar() {
+      const progress = ((currentQuestionIndex + 1) / quizData.length) * 100;
+      document.getElementById('progress-bar').style.width = `${progress}%`;
+    }
+
+    function showQuestion() {
+      const q = quizData[currentQuestionIndex];
+      questionNumberEl.textContent = `${currentQuestionIndex+1}/${quizData.length}`;
+      questionTextEl.textContent = q.question;
+      optionsContainer.innerHTML = '';
+
+      const shuffled = [...q.options].sort(() => Math.random() - 0.5);
+      shuffled.forEach(opt => {
+        const b = document.createElement("button");
+        b.textContent = opt;
+        b.classList.add("quiz-option","w-full","text-left","p-4","border-2","rounded-lg","transition-colors","duration-200","hover:bg-blue-100","hover:border-blue-400");
+        b.onclick = () => selectOption(b, opt);
+        optionsContainer.appendChild(b);
+      });
+
+      nextBtn.textContent = currentQuestionIndex === quizData.length - 1 ? "Ver Resultados" : "Próxima Questão";
+      nextBtn.disabled = true;
+
+      updateProgressBar();
+    }
+
+    function selectOption(button, selected) {
+      const q = quizData[currentQuestionIndex];
+      const buttons = document.querySelectorAll(".quiz-option");
+
+      buttons.forEach(b => b.disabled = true);
+
+      // Armazena a resposta do usuário para a revisão
+      userAnswers[currentQuestionIndex] = selected;
+
+      if (selected === q.answer) {
+        button.classList.add("bg-green-200","border-green-600");
+        score++;
+      } else {
+        button.classList.add("bg-red-200","border-red-600");
+        buttons.forEach(b => {
+          if (b.textContent === q.answer) b.classList.add("bg-green-200","border-green-600");
+        });
+      }
+
+      nextBtn.disabled = false;
+    }
+
+    function nextQuestion() {
+      currentQuestionIndex++;
+      if (currentQuestionIndex < quizData.length) {
+        showQuestion();
+      } else {
+        showResults();
+      }
+    }
+
+    function showResults() {
+  const endTime = Date.now();
+  const timeSpentSeconds = startTime ? Math.round((endTime - startTime) / 1000) : 0;
+  const resultRecord = {
+    id: String(Date.now()),
+    simuladoId: SIMULADO_ID,
+    simuladoTitle: SIMULADO_TITULO,
+    name: currentUserName,
+    score: score,
+    total: quizData.length,
+    percent: quizData.length ? (score / quizData.length) * 100 : 0,
+    timeSeconds: timeSpentSeconds,
+    timeFormatted: formatSeconds(timeSpentSeconds),
+    date: new Date().toISOString()
+  };
+  saveResult(resultRecord);
+      clearInterval(timer);
+      quizScreen.classList.add("hidden");
+      resultScreen.classList.remove("hidden");
+
+      const pct = quizData.length ? Math.round((score/quizData.length)*100) : 0;
+scoreEl.textContent = `Você acertou ${score} de ${quizData.length} questões (${pct}%). Tempo: ${formatSeconds(timeSpentSeconds)}.`;
+
+      reviewEl.innerHTML = quizData.map((q, i) => {
+        const isCorrect = userAnswers[i] === q.answer;
+        const resultClass = isCorrect ? "bg-green-100 border-green-600" : "bg-red-100 border-red-600";
+        return `
+          <div class="p-4 border rounded-lg ${resultClass}">
+            <p class="font-semibold">Q${i+1}: ${q.question}</p>
+            <p class="text-sm">Sua resposta: <span class="font-semibold">${userAnswers[i] || 'Não respondida'}</span></p>
+            <p class="text-sm">Resposta correta: <span class="font-semibold">${q.answer}</span></p>
+            <p class="text-slate-600 text-sm mt-1">${q.explanation}</p>
+          </div>
+        `;
+      }).join('');
+    }
+  </script>
+</body>
+</html>

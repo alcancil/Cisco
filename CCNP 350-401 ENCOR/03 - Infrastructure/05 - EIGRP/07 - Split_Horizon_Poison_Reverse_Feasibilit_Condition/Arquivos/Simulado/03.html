@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Simulado de EIGRP - Estados Passive/Active, Propagação de Queries e SIA-Query / SIA-Reply</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-50 flex items-center justify-center min-h-screen p-6">
+
+  <div class="w-full max-w-2xl bg-white shadow-lg rounded-xl p-6">
+    <div id="start-screen" class="text-center">
+      <h1 class="text-2xl font-bold mb-4">Simulado de EIGRP - Estados Passive/Active, Propagação de Queries e SIA-Query / SIA-Reply</h1>
+      <p class="mb-6 text-slate-600">Este simulado contém 10 questões sobre EIGRP - Estados Passive/Active, Propagação de Queries e SIA-Query / SIA-Reply. Você terá 10 minutos para concluir.</p>
+      <div class="max-w-sm mx-auto mb-4">
+  <label for="user-name" class="block text-left text-sm font-medium text-slate-700 mb-1">Seu nome</label>
+  <input id="user-name" type="text" placeholder="Digite seu nome" class="w-full px-3 py-2 rounded-lg border" />
+</div>
+<button onclick="startQuiz()" class="px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700">Iniciar</button>
+    </div>
+
+    <div id="quiz-screen" class="hidden">
+      <div class="flex justify-between items-center mb-4">
+        <span id="timer" class="font-semibold text-slate-700">Tempo: 10:00</span>
+        <span id="question-number" class="font-semibold text-slate-700">1</span>
+      </div>
+
+      <div class="w-full bg-slate-200 rounded-full h-3 mb-6">
+        <div id="progress-bar" class="bg-blue-600 h-3 rounded-full transition-all duration-500" style="width: 0%"></div>
+      </div>
+
+      <h2 id="question-text" class="text-lg font-semibold mb-4"></h2>
+      <div id="options" class="space-y-3"></div>
+      <button id="next-btn" onclick="nextQuestion()" disabled class="mt-6 px-5 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700">Próxima Questão</button>
+    </div>
+
+    <div id="result-screen" class="hidden text-center">
+      <h2 class="text-2xl font-bold mb-4">Resultado</h2>
+      <p id="score" class="mb-4 text-lg"></p>
+      <div id="review" class="text-left space-y-4"></div>
+      <button onclick="location.reload()" class="mt-6 px-6 py-3 bg-green-600 text-white rounded-lg hover:bg-green-700">Refazer Simulado</button>
+    </div>
+  </div>
+
+  <script>
+    const quizData = [
+  {
+    "question": "O que representam os estados Passive e Active no ciclo de vida de uma rota gerenciada pelo algoritmo DUAL no EIGRP?",
+    "options": [
+      "Passive indica rota estável (sem recálculo pendente por consulta), enquanto Active indica que o roteador perdeu o Successor sem Feasible Successor e está aguardando Replies às Queries enviadas.",
+      "Passive indica que a interface está bloqueada por passive-interface, enquanto Active indica que a interface está enviando pacotes Hello.",
+      "Passive aplica-se apenas a rotas externas (D EX), enquanto Active aplica-se apenas a rotas estáticas.",
+      "Passive indica rota travada por SIA, enquanto Active indica rota descartada para Null0."
+    ],
+    "answer": "Passive indica rota estável (sem recálculo pendente por consulta), enquanto Active indica que o roteador perdeu o Successor sem Feasible Successor e está aguardando Replies às Queries enviadas.",
+    "explanation": "No DUAL, o estado Passive corresponde à condição estável da rota, ao passo que Active ocorre quando não há Feasible Successor disponível e o roteador envia Queries e aguarda Replies antes de concluir o recálculo."
+  },
+  {
+    "question": "Em que condição exata uma rota transita de Passive para Active no EIGRP?",
+    "options": [
+      "Quando o caminho do Successor falha e não existe um Feasible Successor que atenda à Feasibility Condition (RD < FD).",
+      "Quando um vizinho envia um pacote Hello com Hold Time diferente do configurado localmente.",
+      "Quando uma rota é instalada na RIB com Administrative Distance igual a 5 para Null0.",
+      "Sempre que o roteador recebe um pacote Update com a flag End Of Table marcada."
+    ],
+    "answer": "Quando o caminho do Successor falha e não existe um Feasible Successor que atenda à Feasibility Condition (RD < FD).",
+    "explanation": "Se o Successor falha e não há Feasible Successor válido, a rota passa de Passive para Active para iniciar a computação difusa com envio de Queries aos vizinhos."
+  },
+  {
+    "question": "Como um roteador em estado Active trata os vizinhos adjacentes e as respostas recebidas durante a computação difusa?",
+    "options": [
+      "Registra os vizinhos adjacentes como pendentes de resposta, envia pacotes Query confiáveis (com Delay infinito) e aguarda os respectivos Replies em unicast antes de eleger um novo Successor e voltar a Passive.",
+      "Envia pacotes Reply em broadcast para todos os roteadores e retorna imediatamente a Passive sem aguardar respostas.",
+      "Desativa a interface de saída e aguarda 180 segundos sem enviar qualquer pacote Query.",
+      "Promove automaticamente o vizinho com maior Administrative Distance sem aguardar Replies."
+    ],
+    "answer": "Registra os vizinhos adjacentes como pendentes de resposta, envia pacotes Query confiáveis (com Delay infinito) e aguarda os respectivos Replies em unicast antes de eleger um novo Successor e voltar a Passive.",
+    "explanation": "Em estado Active, o roteador acompanha as respostas pendentes dos vizinhos, transmite Queries confiáveis com Delay infinito e aguarda Replies em unicast até concluir o recálculo e retornar a Passive."
+  },
+  {
+    "question": "Qual é o valor padrão do Active Timer no Cisco IOS / IOS-XE e em quanto tempo ocorre o primeiro disparo de SIA-Query?",
+    "options": [
+      "Active Timer padrão de 3 minutos (180 segundos), com envio de SIA-Query aos 90 segundos (metade do Active Timer).",
+      "Active Timer padrão de 15 segundos, com envio de SIA-Query aos 5 segundos.",
+      "Active Timer padrão de 60 segundos, com envio de SIA-Query aos 15 segundos.",
+      "Active Timer padrão de 10 minutos (600 segundos), com envio de SIA-Query aos 300 segundos."
+    ],
+    "answer": "Active Timer padrão de 3 minutos (180 segundos), com envio de SIA-Query aos 90 segundos (metade do Active Timer).",
+    "explanation": "O Active Timer padrão é de 3 minutos (180 segundos), e aos 90 segundos (50% do tempo) o roteador envia uma SIA-Query caso ainda não tenha recebido o Reply do vizinho."
+  },
+  {
+    "question": "Por que o EIGRP utiliza o mecanismo de sondagem SIA-Query / SIA-Reply em redes com múltiplos saltos em série?",
+    "options": [
+      "Para verificar se um vizinho intermediário ainda está ativo e aguardando respostas downstream, renovando a espera e evitando derrubar indevidamente a adjacência com ele.",
+      "Para substituir a necessidade de autenticação MD5 entre roteadores vizinhos.",
+      "Para permitir que rotas com RD igual à FD sejam promovidas a Successor sem Queries.",
+      "Para evitar que a rota Null0 seja criada quando há sumarização manual."
+    ],
+    "answer": "Para verificar se um vizinho intermediário ainda está ativo e aguardando respostas downstream, renovando a espera e evitando derrubar indevidamente a adjacência com ele.",
+    "explanation": "Em cadeias com vários saltos, um vizinho pode demorar para responder porque aguarda vizinhos mais distantes; o SIA-Query / SIA-Reply confirma que ele está operacional e renova o tempo de espera em vez de derrubar a adjacência precipitadamente."
+  },
+  {
+    "question": "O que ocorre quando um vizinho em estado Active responde SIA-Reply após receber uma SIA-Query aos 90 segundos?",
+    "options": [
+      "O roteador que enviou a consulta renova o temporizador de espera por mais 90 segundos (podendo ocorrer até o limite de 3 sondagens / 270 segundos adicionais em implementações modernas).",
+      "O roteador encerra imediatamente a adjacência com o vizinho e registra falha de sub-rede comum.",
+      "O vizinho passa a ter Administrative Distance 170 para todas as rotas internas.",
+      "A rota é removida permanentemente da Topology Table sem recálculo."
+    ],
+    "answer": "O roteador que enviou a consulta renova o temporizador de espera por mais 90 segundos (podendo ocorrer até o limite de 3 sondagens / 270 segundos adicionais em implementações modernas).",
+    "explanation": "Ao receber SIA-Reply indicando que o vizinho está ativo e aguardando respostas downstream, o roteador renova a janela de espera por mais 90 segundos, dentro dos limites de sondagem previstos."
+  },
+  {
+    "question": "O que acontece se o Active Timer expirar sem que o Reply chegue e o vizinho não responder adequadamente às sondagens?",
+    "options": [
+      "A rota entra em condição Stuck-in-Active (SIA) e o roteador derruba a adjacência com o(s) vizinho(s) que não responderam, registrando log como %DUAL-3-SIA.",
+      "O roteador mantém a adjacência ativa e altera automaticamente o AS Number do processo EIGRP.",
+      "O vizinho passa a ser tratado como Feasible Successor para o prefixo afetado.",
+      "A interface física entra automaticamente em modo shutdown."
+    ],
+    "answer": "A rota entra em condição Stuck-in-Active (SIA) e o roteador derruba a adjacência com o(s) vizinho(s) que não responderam, registrando log como %DUAL-3-SIA.",
+    "explanation": "Quando o prazo expira sem resposta válida, ocorre o estado Stuck-in-Active (SIA) com log %DUAL-3-SIA e o roteador encerra a adjacência com o vizinho travado/sem resposta."
+  },
+  {
+    "question": "Como a configuração de um roteador como EIGRP Stub (eigrp stub) impacta a propagação de Queries na rede?",
+    "options": [
+      "Os roteadores Hub ou de distribuição suprimem completamente o envio de Queries para o vizinho Stub, pois ele anuncia nos Hellos que não atua como trânsito.",
+      "O roteador Stub propaga todas as Queries recebidas para todos os vizinhos na malha principal.",
+      "O EIGRP Stub duplica o Active Timer de 180 segundos para 360 segundos em todos os vizinhos.",
+      "O EIGRP Stub desativa os pacotes Hello e usa apenas atualizações periódicas por broadcast."
+    ],
+    "answer": "Os roteadores Hub ou de distribuição suprimem completamente o envio de Queries para o vizinho Stub, pois ele anuncia nos Hellos que não atua como trânsito.",
+    "explanation": "Um roteador EIGRP Stub informa nos pacotes Hello que não é de trânsito, fazendo com que vizinhos Hub/distribuição não enviem Queries para ele, atuando como Query Boundary."
+  },
+  {
+    "question": "Como a sumarização manual atua como Query Boundary quando um roteador recebe uma Query para um prefixo específico dentro de um sumário?",
+    "options": [
+      "Se o roteador possui apenas a rota sumarizada cobrindo o prefixo e não tem o prefixo específico ativo, responde imediatamente com Reply de inalcançabilidade e não propaga a Query adiante.",
+      "Se o roteador tem o sumário, ele encaminha a Query para todos os vizinhos com métrica zero.",
+      "A sumarização impede que o roteador envie Reply, forçando o vizinho a aguardar o fim do Active Timer.",
+      "A sumarização converte automaticamente a Query em um pacote Hello multicast."
+    ],
+    "answer": "Se o roteador possui apenas a rota sumarizada cobrindo o prefixo e não tem o prefixo específico ativo, responde imediatamente com Reply de inalcançabilidade e não propaga a Query adiante.",
+    "explanation": "Na sumarização manual, se o roteador contém apenas a rota sumarizada sem o prefixo específico ativo, ele responde de imediato com Reply informando inalcançabilidade e bloqueia o avanço da Query."
+  },
+  {
+    "question": "O que ocorre quando um roteador recebe uma Query para um prefixo que não existe em sua Topology Table?",
+    "options": [
+      "Ele responde imediatamente com Reply de inalcançabilidade sem propagar a consulta para outros vizinhos.",
+      "Ele cria uma rota padrão para Null0 com Administrative Distance 90 e reenvia a Query.",
+      "Ele entra em estado Active por 90 segundos antes de responder.",
+      "Ele reinicia o processo EIGRP para descobrir o prefixo ausente."
+    ],
+    "answer": "Ele responde imediatamente com Reply de inalcançabilidade sem propagar a consulta para outros vizinhos.",
+    "explanation": "Quando um prefixo consultado não consta na Topology Table do roteador, ele responde prontamente com Reply de inalcançabilidade sem repassar a Query adiante."
+  }
+
+      // 👉 Adicione mais questões aqui
+    ];
+
+    // Randomiza ordem das questões
+    quizData.sort(() => Math.random() - 0.5);
+
+    let currentQuestionIndex = 0;
+    let score = 0;
+    let timer;
+    const totalTime = 10 * 60;
+    
+    // Armazena as respostas do usuário para revisão
+    let userAnswers = [];
+
+    const startScreen = document.getElementById("start-screen");
+    const quizScreen = document.getElementById("quiz-screen");
+    const resultScreen = document.getElementById("result-screen");
+    const questionTextEl = document.getElementById("question-text");
+    const optionsContainer = document.getElementById("options");
+    const nextBtn = document.getElementById("next-btn");
+    const scoreEl = document.getElementById("score");
+    const questionNumberEl = document.getElementById("question-number");
+    const timerEl = document.getElementById("timer");
+    const reviewEl = document.getElementById("review");
+
+const SIMULADO_ID = "teste01";
+const SIMULADO_TITULO = document.title || "Simulado";
+let startTime = null;
+let currentUserName = "";
+
+// Helpers para salvar resultados no LocalStorage
+function formatSeconds(s) {
+  const m = Math.floor(s / 60);
+  const r = s % 60;
+  return `${String(m).padStart(2, "0")}:${String(r).padStart(2, "0")}`;
+}
+function saveResult(record) {
+  try {
+    const raw = localStorage.getItem("simulados");
+    const arr = raw ? JSON.parse(raw) : [];
+    arr.push(record);
+    localStorage.setItem("simulados", JSON.stringify(arr));
+  } catch (e) { console.warn("Falha ao salvar resultado:", e); }
+}
+
+
+    function startQuiz() {
+  const nameInput = document.getElementById("user-name");
+  const nameVal = (nameInput?.value || "").trim();
+  if (!nameVal) { alert("Por favor, informe seu nome antes de iniciar."); return; }
+  currentUserName = nameVal;
+  startTime = Date.now();
+      startScreen.classList.add("hidden");
+      quizScreen.classList.remove("hidden");
+      showQuestion();
+      startTimer();
+    }
+
+    function startTimer() {
+      let timeLeft = totalTime;
+      timer = setInterval(() => {
+        const minutes = Math.floor(timeLeft / 60);
+        const seconds = timeLeft % 60;
+        timerEl.textContent = `Tempo: ${minutes}:${seconds < 10 ? "0" : ""}${seconds}`;
+        if (timeLeft-- <= 0) {
+          clearInterval(timer);
+          showResults();
+        }
+      }, 1000);
+    }
+
+    function updateProgressBar() {
+      const progress = ((currentQuestionIndex + 1) / quizData.length) * 100;
+      document.getElementById('progress-bar').style.width = `${progress}%`;
+    }
+
+    function showQuestion() {
+      const q = quizData[currentQuestionIndex];
+      questionNumberEl.textContent = `${currentQuestionIndex+1}/${quizData.length}`;
+      questionTextEl.textContent = q.question;
+      optionsContainer.innerHTML = '';
+
+      const shuffled = [...q.options].sort(() => Math.random() - 0.5);
+      shuffled.forEach(opt => {
+        const b = document.createElement("button");
+        b.textContent = opt;
+        b.classList.add("quiz-option","w-full","text-left","p-4","border-2","rounded-lg","transition-colors","duration-200","hover:bg-blue-100","hover:border-blue-400");
+        b.onclick = () => selectOption(b, opt);
+        optionsContainer.appendChild(b);
+      });
+
+      nextBtn.textContent = currentQuestionIndex === quizData.length - 1 ? "Ver Resultados" : "Próxima Questão";
+      nextBtn.disabled = true;
+
+      updateProgressBar();
+    }
+
+    function selectOption(button, selected) {
+      const q = quizData[currentQuestionIndex];
+      const buttons = document.querySelectorAll(".quiz-option");
+
+      buttons.forEach(b => b.disabled = true);
+
+      // Armazena a resposta do usuário para a revisão
+      userAnswers[currentQuestionIndex] = selected;
+
+      if (selected === q.answer) {
+        button.classList.add("bg-green-200","border-green-600");
+        score++;
+      } else {
+        button.classList.add("bg-red-200","border-red-600");
+        buttons.forEach(b => {
+          if (b.textContent === q.answer) b.classList.add("bg-green-200","border-green-600");
+        });
+      }
+
+      nextBtn.disabled = false;
+    }
+
+    function nextQuestion() {
+      currentQuestionIndex++;
+      if (currentQuestionIndex < quizData.length) {
+        showQuestion();
+      } else {
+        showResults();
+      }
+    }
+
+    function showResults() {
+  const endTime = Date.now();
+  const timeSpentSeconds = startTime ? Math.round((endTime - startTime) / 1000) : 0;
+  const resultRecord = {
+    id: String(Date.now()),
+    simuladoId: SIMULADO_ID,
+    simuladoTitle: SIMULADO_TITULO,
+    name: currentUserName,
+    score: score,
+    total: quizData.length,
+    percent: quizData.length ? (score / quizData.length) * 100 : 0,
+    timeSeconds: timeSpentSeconds,
+    timeFormatted: formatSeconds(timeSpentSeconds),
+    date: new Date().toISOString()
+  };
+  saveResult(resultRecord);
+      clearInterval(timer);
+      quizScreen.classList.add("hidden");
+      resultScreen.classList.remove("hidden");
+
+      const pct = quizData.length ? Math.round((score/quizData.length)*100) : 0;
+scoreEl.textContent = `Você acertou ${score} de ${quizData.length} questões (${pct}%). Tempo: ${formatSeconds(timeSpentSeconds)}.`;
+
+      reviewEl.innerHTML = quizData.map((q, i) => {
+        const isCorrect = userAnswers[i] === q.answer;
+        const resultClass = isCorrect ? "bg-green-100 border-green-600" : "bg-red-100 border-red-600";
+        return `
+          <div class="p-4 border rounded-lg ${resultClass}">
+            <p class="font-semibold">Q${i+1}: ${q.question}</p>
+            <p class="text-sm">Sua resposta: <span class="font-semibold">${userAnswers[i] || 'Não respondida'}</span></p>
+            <p class="text-sm">Resposta correta: <span class="font-semibold">${q.answer}</span></p>
+            <p class="text-slate-600 text-sm mt-1">${q.explanation}</p>
+          </div>
+        `;
+      }).join('');
+    }
+  </script>
+</body>
+</html>

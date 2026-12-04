@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Simulado de Eigrp - Feasibility Condition (RD < FD), Successor e Feasible Successor</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-50 flex items-center justify-center min-h-screen p-6">
+
+  <div class="w-full max-w-2xl bg-white shadow-lg rounded-xl p-6">
+    <div id="start-screen" class="text-center">
+      <h1 class="text-2xl font-bold mb-4">Simulado deSimulado de Eigrp - Feasibility Condition (RD < FD), Successor e Feasible Successor</h1>
+      <p class="mb-6 text-slate-600">Este simulado contém 10 questões sobre Simulado de Eigrp - Feasibility Condition (RD < FD), Successor e Feasible Successor. Você terá 10 minutos para concluir.</p>
+      <div class="max-w-sm mx-auto mb-4">
+  <label for="user-name" class="block text-left text-sm font-medium text-slate-700 mb-1">Seu nome</label>
+  <input id="user-name" type="text" placeholder="Digite seu nome" class="w-full px-3 py-2 rounded-lg border" />
+</div>
+<button onclick="startQuiz()" class="px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700">Iniciar</button>
+    </div>
+
+    <div id="quiz-screen" class="hidden">
+      <div class="flex justify-between items-center mb-4">
+        <span id="timer" class="font-semibold text-slate-700">Tempo: 10:00</span>
+        <span id="question-number" class="font-semibold text-slate-700">1</span>
+      </div>
+
+      <div class="w-full bg-slate-200 rounded-full h-3 mb-6">
+        <div id="progress-bar" class="bg-blue-600 h-3 rounded-full transition-all duration-500" style="width: 0%"></div>
+      </div>
+
+      <h2 id="question-text" class="text-lg font-semibold mb-4"></h2>
+      <div id="options" class="space-y-3"></div>
+      <button id="next-btn" onclick="nextQuestion()" disabled class="mt-6 px-5 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700">Próxima Questão</button>
+    </div>
+
+    <div id="result-screen" class="hidden text-center">
+      <h2 class="text-2xl font-bold mb-4">Resultado</h2>
+      <p id="score" class="mb-4 text-lg"></p>
+      <div id="review" class="text-left space-y-4"></div>
+      <button onclick="location.reload()" class="mt-6 px-6 py-3 bg-green-600 text-white rounded-lg hover:bg-green-700">Refazer Simulado</button>
+    </div>
+  </div>
+
+  <script>
+    const quizData = [
+  {
+    "question": "Qual desigualdade matemática define a Feasibility Condition (FC) no algoritmo DUAL para qualificar um vizinho como Feasible Successor?",
+    "options": [
+      "RD_vizinho < FD_local (Reported Distance do vizinho estritamente menor que a Feasible Distance local).",
+      "RD_vizinho <= FD_local (Reported Distance do vizinho menor ou igual à Feasible Distance local).",
+      "RD_vizinho > FD_local (Reported Distance do vizinho maior que a Feasible Distance local).",
+      "FD_local < RD_vizinho (Feasible Distance local estritamente menor que a Reported Distance do vizinho)."
+    ],
+    "answer": "RD_vizinho < FD_local (Reported Distance do vizinho estritamente menor que a Feasible Distance local).",
+    "explanation": "A Feasibility Condition exige que a Reported Distance anunciada pelo vizinho seja estritamente menor que a Feasible Distance local do roteador para qualificar o vizinho como Feasible Successor."
+  },
+  {
+    "question": "Qual é a diferença conceitual entre Feasible Distance (FD) e Reported Distance (RD / AD) na Topology Table do EIGRP?",
+    "options": [
+      "FD é a menor métrica total calculada localmente até o destino via Successor, enquanto RD é a métrica total que o vizinho informa ter a partir dele próprio até o destino.",
+      "FD é a métrica informada pelo vizinho, enquanto RD é a Administrative Distance fixa da rota na RIB.",
+      "FD aplica-se apenas a rotas externas (D EX), enquanto RD aplica-se apenas a rotas sumarizadas via Null0.",
+      "Não há diferença; ambos os termos designam exclusivamente o custo do enlace diretamente conectado."
+    ],
+    "answer": "FD é a menor métrica total calculada localmente até o destino via Successor, enquanto RD é a métrica total que o vizinho informa ter a partir dele próprio até o destino.",
+    "explanation": "A FD representa a melhor métrica total local até o prefixo de destino, ao passo que a RD (ou AD) é a distância total reportada pelo vizinho até o destino a partir dele."
+  },
+  {
+    "question": "No cenário prático da Topology Table apresentado no material para o destino 192.168.50.0/24, qual rota é eleita Successor e qual é a FD local fixada?",
+    "options": [
+      "A rota via R2, com métrica total de 3072, fixando a FD local em 3072.",
+      "A rota via R3, com métrica total de 3328, fixando a FD local em 2816.",
+      "A rota via R4, com métrica total de 3328, fixando a FD local em 3072.",
+      "A rota via R2, com métrica total de 2816, fixando a FD local em 256."
+    ],
+    "answer": "A rota via R2, com métrica total de 3072, fixando a FD local em 3072.",
+    "explanation": "No cenário prático para 192.168.50.0/24, o caminho via R2 tem a menor métrica total (3072), sendo eleito Successor, instalado na RIB e estabelecendo a FD local em 3072."
+  },
+  {
+    "question": "No mesmo cenário prático para 192.168.50.0/24, por que o vizinho R3 é qualificado como Feasible Successor mesmo tendo métrica total (3328) maior que a do Successor R2 (3072)?",
+    "options": [
+      "Porque a RD de R3 (2816) é estritamente menor que a FD local (3072), satisfazendo a Feasibility Condition.",
+      "Porque o custo do enlace entre R1 e R3 é zero na métrica larga do EIGRP.",
+      "Porque R3 possui Administrative Distance menor que R2 na tabela de roteamento.",
+      "Porque todo vizinho com métrica total até 3500 torna-se Feasible Successor automaticamente."
+    ],
+    "answer": "Porque a RD de R3 (2816) é estritamente menor que a FD local (3072), satisfazendo a Feasibility Condition.",
+    "explanation": "A Feasibility Condition avalia RD < FD, não a métrica total local; como R3 reporta RD = 2816 e a FD local é 3072 (2816 < 3072), R3 qualifica-se como Feasible Successor."
+  },
+  {
+    "question": "No cenário de 192.168.50.0/24, por que o vizinho R4 é rejeitado como Feasible Successor apesar de ter a mesma métrica total (3328) que R3?",
+    "options": [
+      "Porque sua RD é 3072, o que não é estritamente menor que a FD local de 3072 (RD = FD não satisfaz RD < FD).",
+      "Porque R4 anuncia a rota com Administrative Distance 170 em vez de 90.",
+      "Porque R4 está conectado pela interface Loopback0 sem pacotes Hello.",
+      "Porque o DUAL rejeita qualquer caminho com custo de enlace superior a 100."
+    ],
+    "answer": "Porque sua RD é 3072, o que não é estritamente menor que a FD local de 3072 (RD = FD não satisfaz RD < FD).",
+    "explanation": "Para ser Feasible Successor, exige-se estritamente RD < FD; como R4 apresenta RD = 3072 igual à FD local (3072), ele não atende à condição e não assume sem antes passar por ciclo de Query."
+  },
+  {
+    "question": "Qual é a prova lógica apresentada no material para demonstrar que RD_vizinho < FD_local impede loops sem necessidade de mapa topológico global?",
+    "options": [
+      "Se um vizinho alcançasse o destino passando pelo roteador local, sua RD seria FD_local mais o custo do retorno (RD > FD), logo RD < FD torna impossível esse caminho passar pelo roteador local.",
+      "Se RD < FD, o roteador local apaga a rota da RIB e força o vizinho a usar rota padrão para 0.0.0.0/0.",
+      "A igualdade RD = FD garante que o vizinho não possui rota alternativa para o mesmo prefixo.",
+      "O algoritmo DUAL exige que todo vizinho tenha RD igual a zero para evitar loops."
+    ],
+    "answer": "Se um vizinho alcançasse o destino passando pelo roteador local, sua RD seria FD_local mais o custo do retorno (RD > FD), logo RD < FD torna impossível esse caminho passar pelo roteador local.",
+    "explanation": "Caso um vizinho atingisse o destino passando pelo roteador local, sua distância reportada seria pelo menos a FD local somada ao custo até o nó local (RD > FD); portanto, RD < FD impede matematicamente esse ciclo."
+  },
+  {
+    "question": "O que acontece quando o enlace do Successor falha e existe um Feasible Successor qualificado para o prefixo?",
+    "options": [
+      "O Feasible Successor de menor métrica é promovido a Successor na RIB sem envio de Queries, mantendo a rota em estado Passive.",
+      "A rota entra obrigatoriamente em estado Active por 180 segundos antes de promover o Feasible Successor.",
+      "O roteador derruba todas as adjacências na interface e envia SIA-Query imediatamente.",
+      "O roteador descarta a rota e aguarda o próximo pacote Hello de 5 segundos para recalcular."
+    ],
+    "answer": "O Feasible Successor de menor métrica é promovido a Successor na RIB sem envio de Queries, mantendo a rota em estado Passive.",
+    "explanation": "Quando há Feasible Successor, o DUAL realiza a troca imediata para o melhor Feasible Successor sem disparar Queries, mantendo a convergência local em estado Passive."
+  },
+  {
+    "question": "Qual comando no material permite visualizar caminhos alternativos na Topology Table que não satisfizeram a Feasibility Condition (como o vizinho R4 no exemplo)?",
+    "options": [
+      "show ip eigrp topology all-links",
+      "show key chain EIGRP_CHAIN",
+      "show ip protocols | section Passive",
+      "undebug all"
+    ],
+    "answer": "show ip eigrp topology all-links",
+    "explanation": "No exemplo da Topology Table, caminhos que não qualificam como Feasible Successor (como R4) permanecem visíveis por meio de show ip eigrp topology all-links."
+  },
+  {
+    "question": "Qual é o impacto direto da existência de um Feasible Successor durante a falha do caminho primário (Successor) em uma topologia redundante?",
+    "options": [
+      "Permite failover imediato e convergência em milissegundos sem iniciar computação difusa (Queries) aos vizinhos.",
+      "Aumenta a Administrative Distance da rota interna de 90 para 170 para evitar loops.",
+      "Desativa o Split Horizon na interface de saída para forçar reenvio de Updates.",
+      "Exige a reconfiguração manual do eigrp router-id em todos os roteadores do AS."
+    ],
+    "answer": "Permite failover imediato e convergência em milissegundos sem iniciar computação difusa (Queries) aos vizinhos.",
+    "explanation": "Com um Feasible Successor pré-qualificado pela condição RD < FD, o roteador promove o caminho alternativo imediatamente sem precisar consultar os vizinhos via Queries."
+  },
+  {
+    "question": "Quando um roteador não possui Feasible Successor para uma rota cujo Successor falhou, o que ocorre no processo do DUAL?",
+    "options": [
+      "A rota passa do estado Passive para Active, o roteador envia pacotes Query confiáveis aos vizinhos e aguarda Replies antes de eleger um novo Successor.",
+      "A rota permanece em estado Passive e instala automaticamente uma rota estática para Null0 com AD 5.",
+      "O roteador ignora a falha do Successor e mantém a rota antiga na RIB indefinidamente.",
+      "O roteador altera o AS Number da instância EIGRP para forçar nova sincronização."
+    ],
+    "answer": "A rota passa do estado Passive para Active, o roteador envia pacotes Query confiáveis aos vizinhos e aguarda Replies antes de eleger um novo Successor.",
+    "explanation": "Sem Feasible Successor, o roteador transita a rota para Active, envia Queries aos vizinhos e aguarda os respectivos Replies para concluir o recálculo distribuído e retornar a Passive."
+  }
+      
+      // 👉 Adicione mais questões aqui
+    ];
+
+    // Randomiza ordem das questões
+    quizData.sort(() => Math.random() - 0.5);
+
+    let currentQuestionIndex = 0;
+    let score = 0;
+    let timer;
+    const totalTime = 10 * 60;
+    
+    // Armazena as respostas do usuário para revisão
+    let userAnswers = [];
+
+    const startScreen = document.getElementById("start-screen");
+    const quizScreen = document.getElementById("quiz-screen");
+    const resultScreen = document.getElementById("result-screen");
+    const questionTextEl = document.getElementById("question-text");
+    const optionsContainer = document.getElementById("options");
+    const nextBtn = document.getElementById("next-btn");
+    const scoreEl = document.getElementById("score");
+    const questionNumberEl = document.getElementById("question-number");
+    const timerEl = document.getElementById("timer");
+    const reviewEl = document.getElementById("review");
+
+const SIMULADO_ID = "teste01";
+const SIMULADO_TITULO = document.title || "Simulado";
+let startTime = null;
+let currentUserName = "";
+
+// Helpers para salvar resultados no LocalStorage
+function formatSeconds(s) {
+  const m = Math.floor(s / 60);
+  const r = s % 60;
+  return `${String(m).padStart(2, "0")}:${String(r).padStart(2, "0")}`;
+}
+function saveResult(record) {
+  try {
+    const raw = localStorage.getItem("simulados");
+    const arr = raw ? JSON.parse(raw) : [];
+    arr.push(record);
+    localStorage.setItem("simulados", JSON.stringify(arr));
+  } catch (e) { console.warn("Falha ao salvar resultado:", e); }
+}
+
+
+    function startQuiz() {
+  const nameInput = document.getElementById("user-name");
+  const nameVal = (nameInput?.value || "").trim();
+  if (!nameVal) { alert("Por favor, informe seu nome antes de iniciar."); return; }
+  currentUserName = nameVal;
+  startTime = Date.now();
+      startScreen.classList.add("hidden");
+      quizScreen.classList.remove("hidden");
+      showQuestion();
+      startTimer();
+    }
+
+    function startTimer() {
+      let timeLeft = totalTime;
+      timer = setInterval(() => {
+        const minutes = Math.floor(timeLeft / 60);
+        const seconds = timeLeft % 60;
+        timerEl.textContent = `Tempo: ${minutes}:${seconds < 10 ? "0" : ""}${seconds}`;
+        if (timeLeft-- <= 0) {
+          clearInterval(timer);
+          showResults();
+        }
+      }, 1000);
+    }
+
+    function updateProgressBar() {
+      const progress = ((currentQuestionIndex + 1) / quizData.length) * 100;
+      document.getElementById('progress-bar').style.width = `${progress}%`;
+    }
+
+    function showQuestion() {
+      const q = quizData[currentQuestionIndex];
+      questionNumberEl.textContent = `${currentQuestionIndex+1}/${quizData.length}`;
+      questionTextEl.textContent = q.question;
+      optionsContainer.innerHTML = '';
+
+      const shuffled = [...q.options].sort(() => Math.random() - 0.5);
+      shuffled.forEach(opt => {
+        const b = document.createElement("button");
+        b.textContent = opt;
+        b.classList.add("quiz-option","w-full","text-left","p-4","border-2","rounded-lg","transition-colors","duration-200","hover:bg-blue-100","hover:border-blue-400");
+        b.onclick = () => selectOption(b, opt);
+        optionsContainer.appendChild(b);
+      });
+
+      nextBtn.textContent = currentQuestionIndex === quizData.length - 1 ? "Ver Resultados" : "Próxima Questão";
+      nextBtn.disabled = true;
+
+      updateProgressBar();
+    }
+
+    function selectOption(button, selected) {
+      const q = quizData[currentQuestionIndex];
+      const buttons = document.querySelectorAll(".quiz-option");
+
+      buttons.forEach(b => b.disabled = true);
+
+      // Armazena a resposta do usuário para a revisão
+      userAnswers[currentQuestionIndex] = selected;
+
+      if (selected === q.answer) {
+        button.classList.add("bg-green-200","border-green-600");
+        score++;
+      } else {
+        button.classList.add("bg-red-200","border-red-600");
+        buttons.forEach(b => {
+          if (b.textContent === q.answer) b.classList.add("bg-green-200","border-green-600");
+        });
+      }
+
+      nextBtn.disabled = false;
+    }
+
+    function nextQuestion() {
+      currentQuestionIndex++;
+      if (currentQuestionIndex < quizData.length) {
+        showQuestion();
+      } else {
+        showResults();
+      }
+    }
+
+    function showResults() {
+  const endTime = Date.now();
+  const timeSpentSeconds = startTime ? Math.round((endTime - startTime) / 1000) : 0;
+  const resultRecord = {
+    id: String(Date.now()),
+    simuladoId: SIMULADO_ID,
+    simuladoTitle: SIMULADO_TITULO,
+    name: currentUserName,
+    score: score,
+    total: quizData.length,
+    percent: quizData.length ? (score / quizData.length) * 100 : 0,
+    timeSeconds: timeSpentSeconds,
+    timeFormatted: formatSeconds(timeSpentSeconds),
+    date: new Date().toISOString()
+  };
+  saveResult(resultRecord);
+      clearInterval(timer);
+      quizScreen.classList.add("hidden");
+      resultScreen.classList.remove("hidden");
+
+      const pct = quizData.length ? Math.round((score/quizData.length)*100) : 0;
+scoreEl.textContent = `Você acertou ${score} de ${quizData.length} questões (${pct}%). Tempo: ${formatSeconds(timeSpentSeconds)}.`;
+
+      reviewEl.innerHTML = quizData.map((q, i) => {
+        const isCorrect = userAnswers[i] === q.answer;
+        const resultClass = isCorrect ? "bg-green-100 border-green-600" : "bg-red-100 border-red-600";
+        return `
+          <div class="p-4 border rounded-lg ${resultClass}">
+            <p class="font-semibold">Q${i+1}: ${q.question}</p>
+            <p class="text-sm">Sua resposta: <span class="font-semibold">${userAnswers[i] || 'Não respondida'}</span></p>
+            <p class="text-sm">Resposta correta: <span class="font-semibold">${q.answer}</span></p>
+            <p class="text-slate-600 text-sm mt-1">${q.explanation}</p>
+          </div>
+        `;
+      }).join('');
+    }
+  </script>
+</body>
+</html>

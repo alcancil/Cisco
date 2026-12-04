@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Simulado de EIGRP - Split Horizon, Poison Reverse e Regras de Propagação na Interface</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-50 flex items-center justify-center min-h-screen p-6">
+
+  <div class="w-full max-w-2xl bg-white shadow-lg rounded-xl p-6">
+    <div id="start-screen" class="text-center">
+      <h1 class="text-2xl font-bold mb-4">Simulado de Simulado de EIGRP - Split Horizon, Poison Reverse e Regras de Propagação na Interface</h1>
+      <p class="mb-6 text-slate-600">Este simulado contém 10 questões sobre EIGRP - Split Horizon, Poison Reverse e Regras de Propagação na Interface. Você terá 10 minutos para concluir.</p>
+      <div class="max-w-sm mx-auto mb-4">
+  <label for="user-name" class="block text-left text-sm font-medium text-slate-700 mb-1">Seu nome</label>
+  <input id="user-name" type="text" placeholder="Digite seu nome" class="w-full px-3 py-2 rounded-lg border" />
+</div>
+<button onclick="startQuiz()" class="px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700">Iniciar</button>
+    </div>
+
+    <div id="quiz-screen" class="hidden">
+      <div class="flex justify-between items-center mb-4">
+        <span id="timer" class="font-semibold text-slate-700">Tempo: 10:00</span>
+        <span id="question-number" class="font-semibold text-slate-700">1</span>
+      </div>
+
+      <div class="w-full bg-slate-200 rounded-full h-3 mb-6">
+        <div id="progress-bar" class="bg-blue-600 h-3 rounded-full transition-all duration-500" style="width: 0%"></div>
+      </div>
+
+      <h2 id="question-text" class="text-lg font-semibold mb-4"></h2>
+      <div id="options" class="space-y-3"></div>
+      <button id="next-btn" onclick="nextQuestion()" disabled class="mt-6 px-5 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700">Próxima Questão</button>
+    </div>
+
+    <div id="result-screen" class="hidden text-center">
+      <h2 class="text-2xl font-bold mb-4">Resultado</h2>
+      <p id="score" class="mb-4 text-lg"></p>
+      <div id="review" class="text-left space-y-4"></div>
+      <button onclick="location.reload()" class="mt-6 px-6 py-3 bg-green-600 text-white rounded-lg hover:bg-green-700">Refazer Simulado</button>
+    </div>
+  </div>
+
+  <script>
+    const quizData = [
+  {
+    "question": "Qual é a regra fundamental do Split Horizon em uma interface EIGRP?",
+    "options": [
+      "Um roteador nunca deve anunciar uma rota de volta pela mesma interface através da qual essa rota foi aprendida.",
+      "Um roteador deve reanunciar todas as rotas recebidas pela mesma interface em intervalos fixos de 30 segundos.",
+      "Um roteador deve desativar os pacotes Hello na interface assim que aprender uma rota externa.",
+      "Um roteador deve enviar apenas rotas sumarizadas em todas as interfaces multiponto por padrão."
+    ],
+    "answer": "Um roteador nunca deve anunciar uma rota de volta pela mesma interface através da qual essa rota foi aprendida.",
+    "explanation": "O Split Horizon atua na interface de saída impedindo que uma rota seja anunciada de volta pela mesma interface por onde foi aprendida, evitando devoluções circulares tanto na sincronização inicial quanto em atualizações incrementais."
+  },
+  {
+    "question": "Em qual cenário de topologia o Split Horizon costuma exigir desativação para que prefixos sejam propagados entre roteadores remotos?",
+    "options": [
+      "Em topologias Hub-and-Spoke sobre uma única interface física ou multiponto no Hub (como DMVPN Phase 1), onde o Hub recebe rotas de um Spoke e precisa repassá-las para outro Spoke pela mesma interface.",
+      "Em enlaces ponto a ponto diretos entre dois roteadores sem interfaces lógicas ou túneis.",
+      "Em redes Ethernet multi-acesso totalmente malhadas sem qualquer interface multiponto.",
+      "Em enlaces com roteamento estático sem processo EIGRP ativo."
+    ],
+    "answer": "Em topologias Hub-and-Spoke sobre uma única interface física ou multiponto no Hub (como DMVPN Phase 1), onde o Hub recebe rotas de um Spoke e precisa repassá-las para outro Spoke pela mesma interface.",
+    "explanation": "Em cenários Hub-and-Spoke sobre uma mesma interface lógica/multiponto no Hub, o Split Horizon ativo impede que rotas aprendidas pela interface saiam novamente pela mesma interface, bloqueando a comunicação de rotas entre Spokes."
+  },
+  {
+    "question": "Como o Split Horizon é desativado na interface Tunnel0 no EIGRP Named Mode em comparação ao Classic Mode?",
+    "options": [
+      "No Named Mode, configura-se no split-horizon dentro de af-interface Tunnel0; no Classic Mode, configura-se no ip split-horizon eigrp <AS> diretamente na interface.",
+      "No Named Mode, configura-se no ip split-horizon diretamente na interface física; no Classic Mode, configura-se dentro de topology base.",
+      "Em ambos os modos, o comando é executado exclusivamente no modo de configuração global sem entrar na interface ou af-interface.",
+      "No Named Mode, o Split Horizon não pode ser desativado em interfaces de túnel."
+    ],
+    "answer": "No Named Mode, configura-se no split-horizon dentro de af-interface Tunnel0; no Classic Mode, configura-se no ip split-horizon eigrp <AS> diretamente na interface.",
+    "explanation": "No Named Mode, os ajustes de interface ficam sob af-interface <interface> (usando no split-horizon), enquanto no Classic Mode o comando no ip split-horizon eigrp <AS> é aplicado diretamente na interface."
+  },
+  {
+    "question": "Qual é o papel do Poison Reverse em conjunto com o Split Horizon no EIGRP?",
+    "options": [
+      "Sinalizar explicitamente aos vizinhos que um caminho deixou de ser válido por meio de anúncio com métrica infinita (inalcançável).",
+      "Substituir o cálculo de métrica do DUAL para que todas as rotas tenham custo igual a 1.",
+      "Desabilitar a troca de pacotes Update confiáveis entre roteadores adjacentes.",
+      "Forçar a formação de adjacência mesmo quando há divergência de Autonomous System."
+    ],
+    "answer": "Sinalizar explicitamente aos vizinhos que um caminho deixou de ser válido por meio de anúncio com métrica infinita (inalcançável).",
+    "explanation": "O Poison Reverse complementa a defesa de interface anunciando métrica infinita (como Delay no valor máximo/inalcançável) para informar explicitamente aos vizinhos que a rota se tornou inválida ou mudou de interface de saída."
+  },
+  {
+    "question": "Em quais situações o EIGRP realiza anúncios de métrica infinita associados ao Poison Reverse?",
+    "options": [
+      "Quando uma rota se torna inalcançável sem alternativa imediata ou quando a interface de saída (Successor) muda e o roteador sinaliza a retirada/mudança para o caminho anterior.",
+      "Apenas durante a inicialização do roteador antes de enviar o primeiro pacote Hello.",
+      "Somente quando um roteador é configurado como EIGRP Stub em uma rede broadcast.",
+      "Exclusivamente quando a rota possui Administrative Distance igual a 5 na tabela de roteamento."
+    ],
+    "answer": "Quando uma rota se torna inalcançável sem alternativa imediata ou quando a interface de saída (Successor) muda e o roteador sinaliza a retirada/mudança para o caminho anterior.",
+    "explanation": "O anúncio com métrica infinita ocorre de forma direcionada quando um prefixo perde o caminho válido sem contingência imediata ou quando muda a interface de saída e o caminho anterior precisa ser sinalizado."
+  },
+  {
+    "question": "Qual é a limitação do Split Horizon em topologias malhadas ou com múltiplos caminhos que justifica a existência da Feasibility Condition no DUAL?",
+    "options": [
+      "O Split Horizon atua apenas na interface de saída local e não impede sozinho ciclos em malhas com múltiplos caminhos onde um vizinho anuncia um prefixo com métrica não segura.",
+      "O Split Horizon bloqueia todos os pacotes Update em redes Ethernet, exigindo o DUAL para reativar a interface.",
+      "O Split Horizon só funciona em rotas externas (D EX) e não se aplica a rotas internas (D).",
+      "O Split Horizon altera o Hold Time de todos os vizinhos para zero quando ocorre falha de enlace."
+    ],
+    "answer": "O Split Horizon atua apenas na interface de saída local e não impede sozinho ciclos em malhas com múltiplos caminhos onde um vizinho anuncia um prefixo com métrica não segura.",
+    "explanation": "Enquanto o Split Horizon controla a propagação na interface local, o DUAL utiliza a Feasibility Condition (RD < FD) para garantir matematicamente que um caminho alternativo não passe de volta pelo roteador local em topologias multicaminho."
+  },
+  {
+    "question": "Como Split Horizon, Poison Reverse e Diffusing Computation (Query / Reply) se relacionam na arquitetura de defesa contra loops do EIGRP?",
+    "options": [
+      "Eles compõem camadas complementares: Split Horizon e Poison Reverse controlam o anúncio e a invalidação na borda/interface, enquanto Query e Reply coordenam o recálculo quando não há Feasible Successor.",
+      "Eles são mecanismos idênticos que executam a mesma função dentro do pacote Hello multicast.",
+      "Query e Reply substituem o Split Horizon sempre que o roteador possui apenas um vizinho.",
+      "Poison Reverse impede o envio de qualquer Reply durante o estado Active."
+    ],
+    "answer": "Eles compõem camadas complementares: Split Horizon e Poison Reverse controlam o anúncio e a invalidação na borda/interface, enquanto Query e Reply coordenam o recálculo quando não há Feasible Successor.",
+    "explanation": "Na arquitetura de defesa contra loops do EIGRP, as regras de interface (Split Horizon e Poison Reverse) trabalham em conjunto com a Feasibility Condition, a computação difusa (Query/Reply) e os controles de borda."
+  },
+  {
+    "question": "Em EIGRPv6 com Named Mode, onde se aplica a desativação do Split Horizon em uma interface?",
+    "options": [
+      "Sob address-family ipv6 unicast autonomous-system <AS>, entrando em af-interface <interface> e executando no split-horizon.",
+      "Sob router eigrp <AS> diretamente, sem especificar address-family nem af-interface.",
+      "Dentro da interface Loopback0 usando o comando no ipv6 split-horizon eigrp.",
+      "Apenas por meio de route-map aplicado na redistribuição."
+    ],
+    "answer": "Sob address-family ipv6 unicast autonomous-system <AS>, entrando em af-interface <interface> e executando no split-horizon.",
+    "explanation": "Para EIGRPv6 em Named Mode, a configuração segue a mesma estrutura hierárquica sob address-family ipv6 unicast autonomous-system <AS>, acessando af-interface <interface> e aplicando no split-horizon."
+  },
+  {
+    "question": "Qual é a diferença de escopo entre o Split Horizon e a rota Null0 (AD 5) na prevenção de loops?",
+    "options": [
+      "O Split Horizon controla a devolução de anúncios de rota pela interface de origem, enquanto a rota Null0 descarta localmente pacotes destinados a sub-redes vagas dentro de um bloco sumarizado.",
+      "O Split Horizon descarta pacotes no plano de dados via Longest Prefix Match, enquanto a rota Null0 bloqueia pacotes Hello na interface.",
+      "Ambos atuam apenas na redistribuição entre EIGRP e BGP para rotas externas (D EX).",
+      "A rota Null0 substitui o Split Horizon em enlaces ponto a ponto."
+    ],
+    "answer": "O Split Horizon controla a devolução de anúncios de rota pela interface de origem, enquanto a rota Null0 descarta localmente pacotes destinados a sub-redes vagas dentro de um bloco sumarizado.",
+    "explanation": "O Split Horizon regula a propagação de rotas na interface de saída, ao passo que a rota Null0 (AD 5) gerada na sumarização evita loops de encaminhamento de pacotes para endereços não alocados dentro do sumário."
+  },
+  {
+    "question": "Por que manter o Split Horizon ativo por padrão em enlaces ponto a ponto e topologias tradicionais é vantajoso na operação do EIGRP?",
+    "options": [
+      "Porque evita o reenvio circular desnecessário de rotas pela mesma interface por onde foram aprendidas, mantendo as atualizações direcionadas e reduzindo tráfego redundante.",
+      "Porque força todos os vizinhos a entrarem imediatamente em estado Active sempre que um enlace oscila.",
+      "Porque desativa a verificação de sub-rede comum nos pacotes Hello.",
+      "Porque eleva a Administrative Distance das rotas internas de 90 para 170."
+    ],
+    "answer": "Porque evita o reenvio circular desnecessário de rotas pela mesma interface por onde foram aprendidas, mantendo as atualizações direcionadas e reduzindo tráfego redundante.",
+    "explanation": "Manter o Split Horizon ativo em enlaces ponto a ponto e topologias tradicionais evita anúncios circulares desnecessários e atua junto às atualizações orientadas a eventos do EIGRP."
+  }
+
+      // 👉 Adicione mais questões aqui
+    ];
+
+    // Randomiza ordem das questões
+    quizData.sort(() => Math.random() - 0.5);
+
+    let currentQuestionIndex = 0;
+    let score = 0;
+    let timer;
+    const totalTime = 10 * 60;
+    
+    // Armazena as respostas do usuário para revisão
+    let userAnswers = [];
+
+    const startScreen = document.getElementById("start-screen");
+    const quizScreen = document.getElementById("quiz-screen");
+    const resultScreen = document.getElementById("result-screen");
+    const questionTextEl = document.getElementById("question-text");
+    const optionsContainer = document.getElementById("options");
+    const nextBtn = document.getElementById("next-btn");
+    const scoreEl = document.getElementById("score");
+    const questionNumberEl = document.getElementById("question-number");
+    const timerEl = document.getElementById("timer");
+    const reviewEl = document.getElementById("review");
+
+const SIMULADO_ID = "teste01";
+const SIMULADO_TITULO = document.title || "Simulado";
+let startTime = null;
+let currentUserName = "";
+
+// Helpers para salvar resultados no LocalStorage
+function formatSeconds(s) {
+  const m = Math.floor(s / 60);
+  const r = s % 60;
+  return `${String(m).padStart(2, "0")}:${String(r).padStart(2, "0")}`;
+}
+function saveResult(record) {
+  try {
+    const raw = localStorage.getItem("simulados");
+    const arr = raw ? JSON.parse(raw) : [];
+    arr.push(record);
+    localStorage.setItem("simulados", JSON.stringify(arr));
+  } catch (e) { console.warn("Falha ao salvar resultado:", e); }
+}
+
+
+    function startQuiz() {
+  const nameInput = document.getElementById("user-name");
+  const nameVal = (nameInput?.value || "").trim();
+  if (!nameVal) { alert("Por favor, informe seu nome antes de iniciar."); return; }
+  currentUserName = nameVal;
+  startTime = Date.now();
+      startScreen.classList.add("hidden");
+      quizScreen.classList.remove("hidden");
+      showQuestion();
+      startTimer();
+    }
+
+    function startTimer() {
+      let timeLeft = totalTime;
+      timer = setInterval(() => {
+        const minutes = Math.floor(timeLeft / 60);
+        const seconds = timeLeft % 60;
+        timerEl.textContent = `Tempo: ${minutes}:${seconds < 10 ? "0" : ""}${seconds}`;
+        if (timeLeft-- <= 0) {
+          clearInterval(timer);
+          showResults();
+        }
+      }, 1000);
+    }
+
+    function updateProgressBar() {
+      const progress = ((currentQuestionIndex + 1) / quizData.length) * 100;
+      document.getElementById('progress-bar').style.width = `${progress}%`;
+    }
+
+    function showQuestion() {
+      const q = quizData[currentQuestionIndex];
+      questionNumberEl.textContent = `${currentQuestionIndex+1}/${quizData.length}`;
+      questionTextEl.textContent = q.question;
+      optionsContainer.innerHTML = '';
+
+      const shuffled = [...q.options].sort(() => Math.random() - 0.5);
+      shuffled.forEach(opt => {
+        const b = document.createElement("button");
+        b.textContent = opt;
+        b.classList.add("quiz-option","w-full","text-left","p-4","border-2","rounded-lg","transition-colors","duration-200","hover:bg-blue-100","hover:border-blue-400");
+        b.onclick = () => selectOption(b, opt);
+        optionsContainer.appendChild(b);
+      });
+
+      nextBtn.textContent = currentQuestionIndex === quizData.length - 1 ? "Ver Resultados" : "Próxima Questão";
+      nextBtn.disabled = true;
+
+      updateProgressBar();
+    }
+
+    function selectOption(button, selected) {
+      const q = quizData[currentQuestionIndex];
+      const buttons = document.querySelectorAll(".quiz-option");
+
+      buttons.forEach(b => b.disabled = true);
+
+      // Armazena a resposta do usuário para a revisão
+      userAnswers[currentQuestionIndex] = selected;
+
+      if (selected === q.answer) {
+        button.classList.add("bg-green-200","border-green-600");
+        score++;
+      } else {
+        button.classList.add("bg-red-200","border-red-600");
+        buttons.forEach(b => {
+          if (b.textContent === q.answer) b.classList.add("bg-green-200","border-green-600");
+        });
+      }
+
+      nextBtn.disabled = false;
+    }
+
+    function nextQuestion() {
+      currentQuestionIndex++;
+      if (currentQuestionIndex < quizData.length) {
+        showQuestion();
+      } else {
+        showResults();
+      }
+    }
+
+    function showResults() {
+  const endTime = Date.now();
+  const timeSpentSeconds = startTime ? Math.round((endTime - startTime) / 1000) : 0;
+  const resultRecord = {
+    id: String(Date.now()),
+    simuladoId: SIMULADO_ID,
+    simuladoTitle: SIMULADO_TITULO,
+    name: currentUserName,
+    score: score,
+    total: quizData.length,
+    percent: quizData.length ? (score / quizData.length) * 100 : 0,
+    timeSeconds: timeSpentSeconds,
+    timeFormatted: formatSeconds(timeSpentSeconds),
+    date: new Date().toISOString()
+  };
+  saveResult(resultRecord);
+      clearInterval(timer);
+      quizScreen.classList.add("hidden");
+      resultScreen.classList.remove("hidden");
+
+      const pct = quizData.length ? Math.round((score/quizData.length)*100) : 0;
+scoreEl.textContent = `Você acertou ${score} de ${quizData.length} questões (${pct}%). Tempo: ${formatSeconds(timeSpentSeconds)}.`;
+
+      reviewEl.innerHTML = quizData.map((q, i) => {
+        const isCorrect = userAnswers[i] === q.answer;
+        const resultClass = isCorrect ? "bg-green-100 border-green-600" : "bg-red-100 border-red-600";
+        return `
+          <div class="p-4 border rounded-lg ${resultClass}">
+            <p class="font-semibold">Q${i+1}: ${q.question}</p>
+            <p class="text-sm">Sua resposta: <span class="font-semibold">${userAnswers[i] || 'Não respondida'}</span></p>
+            <p class="text-sm">Resposta correta: <span class="font-semibold">${q.answer}</span></p>
+            <p class="text-slate-600 text-sm mt-1">${q.explanation}</p>
+          </div>
+        `;
+      }).join('');
+    }
+  </script>
+</body>
+</html>
