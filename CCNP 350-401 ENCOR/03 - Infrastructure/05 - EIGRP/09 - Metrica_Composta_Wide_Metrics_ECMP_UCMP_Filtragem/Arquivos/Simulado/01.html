@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Simulado de EIGRP - Componentes Vetoriais (BW mínima e Delay acumulado) e Fórmula Clássica (32 bits)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-50 flex items-center justify-center min-h-screen p-6">
+
+  <div class="w-full max-w-2xl bg-white shadow-lg rounded-xl p-6">
+    <div id="start-screen" class="text-center">
+      <h1 class="text-2xl font-bold mb-4">Simulado de Simulado de EIGRP - Componentes Vetoriais (BW mínima e Delay acumulado) e Fórmula Clássica (32 bits)</h1>
+      <p class="mb-6 text-slate-600">Este simulado contém 10 questões sobre EIGRP - Componentes Vetoriais (BW mínima e Delay acumulado) e Fórmula Clássica (32 bits). Você terá 10 minutos para concluir.</p>
+      <div class="max-w-sm mx-auto mb-4">
+  <label for="user-name" class="block text-left text-sm font-medium text-slate-700 mb-1">Seu nome</label>
+  <input id="user-name" type="text" placeholder="Digite seu nome" class="w-full px-3 py-2 rounded-lg border" />
+</div>
+<button onclick="startQuiz()" class="px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700">Iniciar</button>
+    </div>
+
+    <div id="quiz-screen" class="hidden">
+      <div class="flex justify-between items-center mb-4">
+        <span id="timer" class="font-semibold text-slate-700">Tempo: 10:00</span>
+        <span id="question-number" class="font-semibold text-slate-700">1</span>
+      </div>
+
+      <div class="w-full bg-slate-200 rounded-full h-3 mb-6">
+        <div id="progress-bar" class="bg-blue-600 h-3 rounded-full transition-all duration-500" style="width: 0%"></div>
+      </div>
+
+      <h2 id="question-text" class="text-lg font-semibold mb-4"></h2>
+      <div id="options" class="space-y-3"></div>
+      <button id="next-btn" onclick="nextQuestion()" disabled class="mt-6 px-5 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700">Próxima Questão</button>
+    </div>
+
+    <div id="result-screen" class="hidden text-center">
+      <h2 class="text-2xl font-bold mb-4">Resultado</h2>
+      <p id="score" class="mb-4 text-lg"></p>
+      <div id="review" class="text-left space-y-4"></div>
+      <button onclick="location.reload()" class="mt-6 px-6 py-3 bg-green-600 text-white rounded-lg hover:bg-green-700">Refazer Simulado</button>
+    </div>
+  </div>
+
+  <script>
+    const quizData = [
+{
+    "question": "Como o EIGRP trata a Minimum Bandwidth (BW_min) ao longo de um caminho até o destino?",
+    "options": [
+      "Identifica o menor valor de largura de banda (em Kbps) entre todas as interfaces de saída ao longo do percurso.",
+      "Soma a largura de banda de todas as interfaces do caminho e divide pelo número de saltos.",
+      "Considera apenas a largura de banda da interface de destino, ignorando os enlaces intermediários.",
+      "Calcula a média aritmética entre a largura de banda inicial e final."
+    ],
+    "answer": "Identifica o menor valor de largura de banda (em Kbps) entre todas as interfaces de saída ao longo do percurso.",
+    "explanation": "O EIGRP avalia o gargalo do caminho pegando o menor valor de largura de banda (em Kbps) entre todas as interfaces de saída até o destino[cite: 25]."
+  },
+  {
+    "question": "Como o Cumulative Delay (Delay_total) é obtido ao longo de um caminho no EIGRP?",
+    "options": [
+      "Somando os atrasos acumulados de todas as interfaces de saída ao longo do caminho até o destino.",
+      "Escolhendo apenas o maior delay isolado de um único enlace.",
+      "Multiplicando o delay do primeiro salto pelo número de vizinhos.",
+      "Subtraindo o delay de saída do valor de Load."
+    ],
+    "answer": "Somando os atrasos acumulados de todas as interfaces de saída ao longo do caminho até o destino.",
+    "explanation": "Na agregação vetorial do EIGRP, o delay total soma os atrasos acumulados de todas as interfaces de saída ao longo do percurso[cite: 25]."
+  },
+  {
+    "question": "Quais coeficientes K ficam ativos por padrão no cálculo da métrica do EIGRP?",
+    "options": [
+      "K1 = 1 e K3 = 1 ficam ativos; K2 = 0, K4 = 0 e K5 = 0 ficam desabilitados.",
+      "Todos os coeficientes de K1 a K5 ficam iguais a 1 por padrão.",
+      "Apenas K2 = 1 e K4 = 1 ficam ativos por padrão.",
+      "Apenas K5 = 1 fica ativo por padrão."
+    ],
+    "answer": "K1 = 1 e K3 = 1 ficam ativos; K2 = 0, K4 = 0 e K5 = 0 ficam desabilitados.",
+    "explanation": "Por padrão, K1 = 1 e K3 = 1 estão ativos, enquanto K2, K4 e K5 valem 0 (desabilitando Reliability e Load no cálculo padrão)[cite: 25]."
+  },
+  {
+    "question": "Na fórmula clássica de 32 bits do EIGRP (com K1 = 1 e K3 = 1), qual é o fator multiplicador e em qual unidade o atraso é tratado?",
+    "options": [
+      "Fator 256, referência de banda em 10^7 Kbps (10 Gbps) e atraso em dezenas de microssegundos.",
+      "Fator 65536, referência de banda em 4,2 Tbps e atraso em picossegundos.",
+      "Fator 128, referência de banda em 100 Mbps e atraso em milissegundos.",
+      "Fator 10, referência de banda em 1 Gbps e atraso em nanossegundos."
+    ],
+    "answer": "Fator 256, referência de banda em 10^7 Kbps (10 Gbps) e atraso em dezenas de microssegundos.",
+    "explanation": "A fórmula clássica de 32 bits usa fator 256, referência de 10^7 Kbps (10 Gbps) e atraso em dezenas de microssegundos[cite: 25]."
+  },
+  {
+    "question": "Qual problema ocorre na métrica clássica de 32 bits em enlaces de 10 Gbps ou superiores?",
+    "options": [
+      "A divisão inteira de 10^7 pela largura de banda mínima retorna 1, reduzindo a granularidade e saturando o campo de 32 bits em caminhos longos.",
+      "A métrica clássica zera o custo da rota e bloqueia o anúncio no EIGRP.",
+      "O roteador derruba automaticamente a adjacência em interfaces de 10 Gbps.",
+      "A fórmula passa a exigir K2 = 255 obrigatoriamente."
+    ],
+    "answer": "A divisão inteira de 10^7 pela largura de banda mínima retorna 1, reduzindo a granularidade e saturando o campo de 32 bits em caminhos longos.",
+    "explanation": "Para enlaces >= 10 Gbps, 10^7 / BW_min retorna 1 na divisão inteira, gerando perda de granularidade e risco de saturação de 32 bits[cite: 25]."
+  },
+  {
+    "question": "Qual fator de escala e qual unidade de delay são usados nas Wide Metrics (64 bits) do EIGRP Named Mode?",
+    "options": [
+      "Fator 65536 e atraso em picossegundos (suportando até 4,2 Tbps).",
+      "Fator 256 e atraso em dezenas de microssegundos (limite de 10 Gbps).",
+      "Fator 128 e atraso em segundos.",
+      "Fator 1024 e atraso em nanossegundos."
+    ],
+    "answer": "Fator 65536 e atraso em picossegundos (suportando até 4,2 Tbps).",
+    "explanation": "O Named Mode usa Wide Metrics de 64 bits com fator 65536 e delay em picossegundos, suportando até 4,2 Tbps[cite: 25]."
+  },
+  {
+    "question": "Como a Wide Metric do Named Mode é convertida para a métrica de 32 bits na RIB?",
+    "options": [
+      "Dividindo pelo metric rib-scale (padrão 128).",
+      "Multiplicando por 256.",
+      "Somando o valor de Administrative Distance 90.",
+      "Dividindo por 65536 e multiplicando por 10."
+    ],
+    "answer": "Dividindo pelo metric rib-scale (padrão 128).",
+    "explanation": "A RIB usa campos de 32 bits, então divide a Wide Metric por rib-scale (padrão 128); ex.: 2.048.000 / 128 = 16.000[cite: 25]."
+  },
+  {
+    "question": "Por que Reliability e Load não entram no cálculo padrão da métrica EIGRP?",
+    "options": [
+      "Porque K2 e K4 valem 0 por padrão.",
+      "Porque são ignorados pelo algoritmo DUAL em qualquer cenário.",
+      "Porque só funcionam quando o metric rib-scale é alterado para 1.",
+      "Porque não existem em pacotes EIGRP."
+    ],
+    "answer": "Porque K2 e K4 valem 0 por padrão.",
+    "explanation": "Como K2 = 0 e K4 = 0 por padrão, Load e Reliability não entram no cálculo padrão[cite: 25]."
+  },
+  {
+    "question": "Quantos picossegundos equivalem a 1 microssegundo na conversão das Wide Metrics?",
+    "options": [
+      "10^6 picossegundos.",
+      "10 picossegundos.",
+      "10^3 picossegundos.",
+      "10^12 picossegundos."
+    ],
+    "answer": "10^6 picossegundos.",
+    "explanation": "Na escala das Wide Metrics, 1 microssegundo equivale a 10^6 picossegundos[cite: 25]."
+  },
+  {
+    "question": "Qual é a diferença básica entre BW_min e Delay_total na agregação do caminho no EIGRP?",
+    "options": [
+      "BW_min pega o menor gargalo do caminho, enquanto Delay_total soma os atrasos das interfaces de saída.",
+      "Ambos somam os valores de todas as interfaces do roteador.",
+      "BW_min soma os enlaces e Delay_total pega o menor valor.",
+      "Ambos usam apenas a interface Loopback0."
+    ],
+    "answer": "BW_min pega o menor gargalo do caminho, enquanto Delay_total soma os atrasos das interfaces de saída.",
+    "explanation": "BW_min representa o gargalo (menor banda no caminho) e Delay_total acumula a soma dos delays das interfaces de saída[cite: 25]."
+  }
+
+      // 👉 Adicione mais questões aqui
+    ];
+
+    // Randomiza ordem das questões
+    quizData.sort(() => Math.random() - 0.5);
+
+    let currentQuestionIndex = 0;
+    let score = 0;
+    let timer;
+    const totalTime = 10 * 60;
+    
+    // Armazena as respostas do usuário para revisão
+    let userAnswers = [];
+
+    const startScreen = document.getElementById("start-screen");
+    const quizScreen = document.getElementById("quiz-screen");
+    const resultScreen = document.getElementById("result-screen");
+    const questionTextEl = document.getElementById("question-text");
+    const optionsContainer = document.getElementById("options");
+    const nextBtn = document.getElementById("next-btn");
+    const scoreEl = document.getElementById("score");
+    const questionNumberEl = document.getElementById("question-number");
+    const timerEl = document.getElementById("timer");
+    const reviewEl = document.getElementById("review");
+
+const SIMULADO_ID = "teste01";
+const SIMULADO_TITULO = document.title || "Simulado";
+let startTime = null;
+let currentUserName = "";
+
+// Helpers para salvar resultados no LocalStorage
+function formatSeconds(s) {
+  const m = Math.floor(s / 60);
+  const r = s % 60;
+  return `${String(m).padStart(2, "0")}:${String(r).padStart(2, "0")}`;
+}
+function saveResult(record) {
+  try {
+    const raw = localStorage.getItem("simulados");
+    const arr = raw ? JSON.parse(raw) : [];
+    arr.push(record);
+    localStorage.setItem("simulados", JSON.stringify(arr));
+  } catch (e) { console.warn("Falha ao salvar resultado:", e); }
+}
+
+
+    function startQuiz() {
+  const nameInput = document.getElementById("user-name");
+  const nameVal = (nameInput?.value || "").trim();
+  if (!nameVal) { alert("Por favor, informe seu nome antes de iniciar."); return; }
+  currentUserName = nameVal;
+  startTime = Date.now();
+      startScreen.classList.add("hidden");
+      quizScreen.classList.remove("hidden");
+      showQuestion();
+      startTimer();
+    }
+
+    function startTimer() {
+      let timeLeft = totalTime;
+      timer = setInterval(() => {
+        const minutes = Math.floor(timeLeft / 60);
+        const seconds = timeLeft % 60;
+        timerEl.textContent = `Tempo: ${minutes}:${seconds < 10 ? "0" : ""}${seconds}`;
+        if (timeLeft-- <= 0) {
+          clearInterval(timer);
+          showResults();
+        }
+      }, 1000);
+    }
+
+    function updateProgressBar() {
+      const progress = ((currentQuestionIndex + 1) / quizData.length) * 100;
+      document.getElementById('progress-bar').style.width = `${progress}%`;
+    }
+
+    function showQuestion() {
+      const q = quizData[currentQuestionIndex];
+      questionNumberEl.textContent = `${currentQuestionIndex+1}/${quizData.length}`;
+      questionTextEl.textContent = q.question;
+      optionsContainer.innerHTML = '';
+
+      const shuffled = [...q.options].sort(() => Math.random() - 0.5);
+      shuffled.forEach(opt => {
+        const b = document.createElement("button");
+        b.textContent = opt;
+        b.classList.add("quiz-option","w-full","text-left","p-4","border-2","rounded-lg","transition-colors","duration-200","hover:bg-blue-100","hover:border-blue-400");
+        b.onclick = () => selectOption(b, opt);
+        optionsContainer.appendChild(b);
+      });
+
+      nextBtn.textContent = currentQuestionIndex === quizData.length - 1 ? "Ver Resultados" : "Próxima Questão";
+      nextBtn.disabled = true;
+
+      updateProgressBar();
+    }
+
+    function selectOption(button, selected) {
+      const q = quizData[currentQuestionIndex];
+      const buttons = document.querySelectorAll(".quiz-option");
+
+      buttons.forEach(b => b.disabled = true);
+
+      // Armazena a resposta do usuário para a revisão
+      userAnswers[currentQuestionIndex] = selected;
+
+      if (selected === q.answer) {
+        button.classList.add("bg-green-200","border-green-600");
+        score++;
+      } else {
+        button.classList.add("bg-red-200","border-red-600");
+        buttons.forEach(b => {
+          if (b.textContent === q.answer) b.classList.add("bg-green-200","border-green-600");
+        });
+      }
+
+      nextBtn.disabled = false;
+    }
+
+    function nextQuestion() {
+      currentQuestionIndex++;
+      if (currentQuestionIndex < quizData.length) {
+        showQuestion();
+      } else {
+        showResults();
+      }
+    }
+
+    function showResults() {
+  const endTime = Date.now();
+  const timeSpentSeconds = startTime ? Math.round((endTime - startTime) / 1000) : 0;
+  const resultRecord = {
+    id: String(Date.now()),
+    simuladoId: SIMULADO_ID,
+    simuladoTitle: SIMULADO_TITULO,
+    name: currentUserName,
+    score: score,
+    total: quizData.length,
+    percent: quizData.length ? (score / quizData.length) * 100 : 0,
+    timeSeconds: timeSpentSeconds,
+    timeFormatted: formatSeconds(timeSpentSeconds),
+    date: new Date().toISOString()
+  };
+  saveResult(resultRecord);
+      clearInterval(timer);
+      quizScreen.classList.add("hidden");
+      resultScreen.classList.remove("hidden");
+
+      const pct = quizData.length ? Math.round((score/quizData.length)*100) : 0;
+scoreEl.textContent = `Você acertou ${score} de ${quizData.length} questões (${pct}%). Tempo: ${formatSeconds(timeSpentSeconds)}.`;
+
+      reviewEl.innerHTML = quizData.map((q, i) => {
+        const isCorrect = userAnswers[i] === q.answer;
+        const resultClass = isCorrect ? "bg-green-100 border-green-600" : "bg-red-100 border-red-600";
+        return `
+          <div class="p-4 border rounded-lg ${resultClass}">
+            <p class="font-semibold">Q${i+1}: ${q.question}</p>
+            <p class="text-sm">Sua resposta: <span class="font-semibold">${userAnswers[i] || 'Não respondida'}</span></p>
+            <p class="text-sm">Resposta correta: <span class="font-semibold">${q.answer}</span></p>
+            <p class="text-slate-600 text-sm mt-1">${q.explanation}</p>
+          </div>
+        `;
+      }).join('');
+    }
+  </script>
+</body>
+</html>

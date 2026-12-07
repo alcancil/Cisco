@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Simulado de Eigrp - Wide Metrics (64 bits) no Named Mode e Conversão para RIB (rib-scale 128)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-50 flex items-center justify-center min-h-screen p-6">
+
+  <div class="w-full max-w-2xl bg-white shadow-lg rounded-xl p-6">
+    <div id="start-screen" class="text-center">
+      <h1 class="text-2xl font-bold mb-4">Simulado deSimulado de Eigrp - Wide Metrics (64 bits) no Named Mode e Conversão para RIB (rib-scale 128)</h1>
+      <p class="mb-6 text-slate-600">Este simulado contém 10 questões sobre Simulado de Eigrp - Wide Metrics (64 bits) no Named Mode e Conversão para RIB (rib-scale 128). Você terá 10 minutos para concluir.</p>
+      <div class="max-w-sm mx-auto mb-4">
+  <label for="user-name" class="block text-left text-sm font-medium text-slate-700 mb-1">Seu nome</label>
+  <input id="user-name" type="text" placeholder="Digite seu nome" class="w-full px-3 py-2 rounded-lg border" />
+</div>
+<button onclick="startQuiz()" class="px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700">Iniciar</button>
+    </div>
+
+    <div id="quiz-screen" class="hidden">
+      <div class="flex justify-between items-center mb-4">
+        <span id="timer" class="font-semibold text-slate-700">Tempo: 10:00</span>
+        <span id="question-number" class="font-semibold text-slate-700">1</span>
+      </div>
+
+      <div class="w-full bg-slate-200 rounded-full h-3 mb-6">
+        <div id="progress-bar" class="bg-blue-600 h-3 rounded-full transition-all duration-500" style="width: 0%"></div>
+      </div>
+
+      <h2 id="question-text" class="text-lg font-semibold mb-4"></h2>
+      <div id="options" class="space-y-3"></div>
+      <button id="next-btn" onclick="nextQuestion()" disabled class="mt-6 px-5 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700">Próxima Questão</button>
+    </div>
+
+    <div id="result-screen" class="hidden text-center">
+      <h2 class="text-2xl font-bold mb-4">Resultado</h2>
+      <p id="score" class="mb-4 text-lg"></p>
+      <div id="review" class="text-left space-y-4"></div>
+      <button onclick="location.reload()" class="mt-6 px-6 py-3 bg-green-600 text-white rounded-lg hover:bg-green-700">Refazer Simulado</button>
+    </div>
+  </div>
+
+  <script>
+    const quizData = [
+  {
+    "question": "Qual é o tamanho em bits das Wide Metrics utilizadas por padrão no EIGRP Named Mode?",
+    "options": [
+      "64 bits, com fator de escala 65536.",
+      "32 bits, com fator de escala 256.",
+      "128 bits, com fator de escala 128.",
+      "16 bits, com fator de escala 1024."
+    ],
+    "answer": "64 bits, com fator de escala 65536.",
+    "explanation": "O EIGRP Named Mode adota nativamente Wide Metrics de 64 bits com fator de escala 65536 para suportar enlaces de alta velocidade."
+  },
+  {
+    "question": "Qual velocidade máxima de enlace é suportada pelas Wide Metrics de 64 bits no EIGRP Named Mode?",
+    "options": [
+      "Até 4,2 Tbps.",
+      "Até 10 Gbps.",
+      "Até 1 Gbps.",
+      "Até 100 Mbps."
+    ],
+    "answer": "Até 4,2 Tbps.",
+    "explanation": "As Wide Metrics de 64 bits suportam enlaces de até 4,2 Tbps sem a perda de granularidade ou saturação de 32 bits da fórmula clássica."
+  },
+  {
+    "question": "Em qual unidade o atraso (Delay) é tratado nas Wide Metrics do EIGRP Named Mode?",
+    "options": [
+      "Em picossegundos (ps), onde 1 microssegundo equivale a 10^6 picossegundos.",
+      "Em dezenas de microssegundos, onde 1 microssegundo equivale a 10 unidades.",
+      "Em milissegundos inteiros diretamente na interface.",
+      "Em segundos com arredondamento por salto."
+    ],
+    "answer": "Em picossegundos (ps), onde 1 microssegundo equivale a 10^6 picossegundos.",
+    "explanation": "No Named Mode, as Wide Metrics expressam o atraso em picossegundos, convertendo microssegundos por meio de 1 microssegundo = 10^6 picossegundos."
+  },
+  {
+    "question": "Por que o roteador precisa converter a Wide Metric antes de instalar a rota na tabela de roteamento IPv4 (RIB)?",
+    "options": [
+      "Porque a RIB do Cisco IOS / IOS-XE armazena métricas em campos de 32 bits, exigindo divisão pelo rib-scale.",
+      "Porque a RIB não aceita rotas provenientes do EIGRP Named Mode sem alterar o K1 para zero.",
+      "Porque o Named Mode transmite apenas métricas de 16 bits para a RIB.",
+      "Porque a conversão multiplica a métrica por 65536 para caber na RIB."
+    ],
+    "answer": "Porque a RIB do Cisco IOS / IOS-XE armazena métricas em campos de 32 bits, exigindo divisão pelo rib-scale.",
+    "explanation": "Como a RIB armazena métricas em campos de 32 bits, o roteador aplica a divisão pelo fator metric rib-scale antes de instalar a rota."
+  },
+  {
+    "question": "Qual é o valor padrão do fator metric rib-scale no EIGRP?",
+    "options": [
+      "128.",
+      "256.",
+      "65536.",
+      "90."
+    ],
+    "answer": "128.",
+    "explanation": "O valor padrão de metric rib-scale é 128, utilizado para escalonar a Wide Metric de 64 bits ao instalar o valor na RIB de 32 bits."
+  },
+  {
+    "question": "Se a Wide Metric exibida na Topology Table em Named Mode for 2.048.000 e o rib-scale estiver no padrão (128), qual métrica será instalada na RIB?",
+    "options": [
+      "16.000.",
+      "2.048.000.",
+      "256.000.",
+      "8.000."
+    ],
+    "answer": "16.000.",
+    "explanation": "A métrica da RIB é calculada dividindo a Wide Metric pelo rib-scale: 2.048.000 / 128 = 16.000."
+  },
+  {
+    "question": "Onde aparece a Wide Metric bruta (como 2.048.000) em comparação à métrica escalonada para 32 bits?",
+    "options": [
+      "A Wide Metric aparece na Topology Table (show ip eigrp topology), enquanto o valor escalonado para 32 bits aparece na RIB (show ip route).",
+      "Ambos os valores idênticos aparecem apenas no comando show ip protocols.",
+      "A Wide Metric aparece na RIB e o valor escalonado aparece apenas nos pacotes Hello.",
+      "A Wide Metric só aparece após desativar o Named Mode."
+    ],
+    "answer": "A Wide Metric aparece na Topology Table (show ip eigrp topology), enquanto o valor escalonado para 32 bits aparece na RIB (show ip route).",
+    "explanation": "Na saída de show ip eigrp topology em Named Mode é exibida a Wide Metric, enquanto show ip route mostra a métrica dividida pelo rib-scale (128)."
+  },
+  {
+    "question": "Qual é a fórmula usada para obter a métrica instalada na RIB a partir da Wide Metric?",
+    "options": [
+      "Métrica_RIB = Wide Metric / 128 (quando rib-scale = 128).",
+      "Métrica_RIB = Wide Metric * 256.",
+      "Métrica_RIB = Wide Metric + 65536.",
+      "Métrica_RIB = Wide Metric / 65536."
+    ],
+    "answer": "Métrica_RIB = Wide Metric / 128 (quando rib-scale = 128).",
+    "explanation": "A conversão para a RIB divide a Wide Metric pelo fator rib-scale (padrão 128)."
+  },
+  {
+    "question": "Qual vantagem o Named Mode oferece ao ativar Wide Metrics por padrão em relação ao cálculo do DUAL?",
+    "options": [
+      "Proporciona escalabilidade e suporte a enlaces de altíssima velocidade sem distorcer o cálculo do DUAL.",
+      "Elimina a necessidade de calcular Feasibility Condition (RD < FD) em redes com Wide Metrics.",
+      "Substitui a Topology Table por uma tabela estática sem atualização de métricas.",
+      "Reduz o tempo de convergência forçando o uso de métricas fixas iguais a 1."
+    ],
+    "answer": "Proporciona escalabilidade e suporte a enlaces de altíssima velocidade sem distorcer o cálculo do DUAL.",
+    "explanation": "O Named Mode ativa Wide Metrics por padrão para garantir escalabilidade em enlaces de alta velocidade sem distorcer o funcionamento do DUAL."
+  },
+  {
+    "question": "Na fórmula de Wide Metrics, como a largura de banda mínima (BW_min em Kbps) e o atraso acumulado (em picossegundos) são escalonados?",
+    "options": [
+      "BW_min entra em (10^7 * 65536) / BW_min (Kbps) e o atraso acumulado entra como (Delay_total em ps * 65536) / 10^6.",
+      "BW_min entra em 256 / BW_min e o atraso entra somado diretamente em microssegundos.",
+      "BW_min é dividido por 128 e o atraso é multiplicado por 256.",
+      "Ambos são divididos por 65536 antes de serem somados."
+    ],
+    "answer": "BW_min entra em (10^7 * 65536) / BW_min (Kbps) e o atraso acumulado entra como (Delay_total em ps * 65536) / 10^6.",
+    "explanation": "No Named Mode, a largura de banda mínima é escalonada com o fator 65536 sobre 10^7 Kbps e o atraso acumulado em picossegundos é escalonado por 65536 dividido por 10^6."
+  }
+      
+      // 👉 Adicione mais questões aqui
+    ];
+
+    // Randomiza ordem das questões
+    quizData.sort(() => Math.random() - 0.5);
+
+    let currentQuestionIndex = 0;
+    let score = 0;
+    let timer;
+    const totalTime = 10 * 60;
+    
+    // Armazena as respostas do usuário para revisão
+    let userAnswers = [];
+
+    const startScreen = document.getElementById("start-screen");
+    const quizScreen = document.getElementById("quiz-screen");
+    const resultScreen = document.getElementById("result-screen");
+    const questionTextEl = document.getElementById("question-text");
+    const optionsContainer = document.getElementById("options");
+    const nextBtn = document.getElementById("next-btn");
+    const scoreEl = document.getElementById("score");
+    const questionNumberEl = document.getElementById("question-number");
+    const timerEl = document.getElementById("timer");
+    const reviewEl = document.getElementById("review");
+
+const SIMULADO_ID = "teste01";
+const SIMULADO_TITULO = document.title || "Simulado";
+let startTime = null;
+let currentUserName = "";
+
+// Helpers para salvar resultados no LocalStorage
+function formatSeconds(s) {
+  const m = Math.floor(s / 60);
+  const r = s % 60;
+  return `${String(m).padStart(2, "0")}:${String(r).padStart(2, "0")}`;
+}
+function saveResult(record) {
+  try {
+    const raw = localStorage.getItem("simulados");
+    const arr = raw ? JSON.parse(raw) : [];
+    arr.push(record);
+    localStorage.setItem("simulados", JSON.stringify(arr));
+  } catch (e) { console.warn("Falha ao salvar resultado:", e); }
+}
+
+
+    function startQuiz() {
+  const nameInput = document.getElementById("user-name");
+  const nameVal = (nameInput?.value || "").trim();
+  if (!nameVal) { alert("Por favor, informe seu nome antes de iniciar."); return; }
+  currentUserName = nameVal;
+  startTime = Date.now();
+      startScreen.classList.add("hidden");
+      quizScreen.classList.remove("hidden");
+      showQuestion();
+      startTimer();
+    }
+
+    function startTimer() {
+      let timeLeft = totalTime;
+      timer = setInterval(() => {
+        const minutes = Math.floor(timeLeft / 60);
+        const seconds = timeLeft % 60;
+        timerEl.textContent = `Tempo: ${minutes}:${seconds < 10 ? "0" : ""}${seconds}`;
+        if (timeLeft-- <= 0) {
+          clearInterval(timer);
+          showResults();
+        }
+      }, 1000);
+    }
+
+    function updateProgressBar() {
+      const progress = ((currentQuestionIndex + 1) / quizData.length) * 100;
+      document.getElementById('progress-bar').style.width = `${progress}%`;
+    }
+
+    function showQuestion() {
+      const q = quizData[currentQuestionIndex];
+      questionNumberEl.textContent = `${currentQuestionIndex+1}/${quizData.length}`;
+      questionTextEl.textContent = q.question;
+      optionsContainer.innerHTML = '';
+
+      const shuffled = [...q.options].sort(() => Math.random() - 0.5);
+      shuffled.forEach(opt => {
+        const b = document.createElement("button");
+        b.textContent = opt;
+        b.classList.add("quiz-option","w-full","text-left","p-4","border-2","rounded-lg","transition-colors","duration-200","hover:bg-blue-100","hover:border-blue-400");
+        b.onclick = () => selectOption(b, opt);
+        optionsContainer.appendChild(b);
+      });
+
+      nextBtn.textContent = currentQuestionIndex === quizData.length - 1 ? "Ver Resultados" : "Próxima Questão";
+      nextBtn.disabled = true;
+
+      updateProgressBar();
+    }
+
+    function selectOption(button, selected) {
+      const q = quizData[currentQuestionIndex];
+      const buttons = document.querySelectorAll(".quiz-option");
+
+      buttons.forEach(b => b.disabled = true);
+
+      // Armazena a resposta do usuário para a revisão
+      userAnswers[currentQuestionIndex] = selected;
+
+      if (selected === q.answer) {
+        button.classList.add("bg-green-200","border-green-600");
+        score++;
+      } else {
+        button.classList.add("bg-red-200","border-red-600");
+        buttons.forEach(b => {
+          if (b.textContent === q.answer) b.classList.add("bg-green-200","border-green-600");
+        });
+      }
+
+      nextBtn.disabled = false;
+    }
+
+    function nextQuestion() {
+      currentQuestionIndex++;
+      if (currentQuestionIndex < quizData.length) {
+        showQuestion();
+      } else {
+        showResults();
+      }
+    }
+
+    function showResults() {
+  const endTime = Date.now();
+  const timeSpentSeconds = startTime ? Math.round((endTime - startTime) / 1000) : 0;
+  const resultRecord = {
+    id: String(Date.now()),
+    simuladoId: SIMULADO_ID,
+    simuladoTitle: SIMULADO_TITULO,
+    name: currentUserName,
+    score: score,
+    total: quizData.length,
+    percent: quizData.length ? (score / quizData.length) * 100 : 0,
+    timeSeconds: timeSpentSeconds,
+    timeFormatted: formatSeconds(timeSpentSeconds),
+    date: new Date().toISOString()
+  };
+  saveResult(resultRecord);
+      clearInterval(timer);
+      quizScreen.classList.add("hidden");
+      resultScreen.classList.remove("hidden");
+
+      const pct = quizData.length ? Math.round((score/quizData.length)*100) : 0;
+scoreEl.textContent = `Você acertou ${score} de ${quizData.length} questões (${pct}%). Tempo: ${formatSeconds(timeSpentSeconds)}.`;
+
+      reviewEl.innerHTML = quizData.map((q, i) => {
+        const isCorrect = userAnswers[i] === q.answer;
+        const resultClass = isCorrect ? "bg-green-100 border-green-600" : "bg-red-100 border-red-600";
+        return `
+          <div class="p-4 border rounded-lg ${resultClass}">
+            <p class="font-semibold">Q${i+1}: ${q.question}</p>
+            <p class="text-sm">Sua resposta: <span class="font-semibold">${userAnswers[i] || 'Não respondida'}</span></p>
+            <p class="text-sm">Resposta correta: <span class="font-semibold">${q.answer}</span></p>
+            <p class="text-slate-600 text-sm mt-1">${q.explanation}</p>
+          </div>
+        `;
+      }).join('');
+    }
+  </script>
+</body>
+</html>

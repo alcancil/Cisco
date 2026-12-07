@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Simulado de EIGRP - Filtragem de Rotas (distribute-list in/out) e Escopo de Domínio EIGRP vs. Áreas OSPF</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-50 flex items-center justify-center min-h-screen p-6">
+
+  <div class="w-full max-w-2xl bg-white shadow-lg rounded-xl p-6">
+    <div id="start-screen" class="text-center">
+      <h1 class="text-2xl font-bold mb-4">Simulado de EIGRP - Filtragem de Rotas (distribute-list in/out) e Escopo de Domínio EIGRP vs. Áreas OSPF</h1>
+      <p class="mb-6 text-slate-600">Este simulado contém 10 questões sobre  EIGRP - Filtragem de Rotas (distribute-list in/out) e Escopo de Domínio EIGRP vs. Áreas OSPF. Você terá 10 minutos para concluir.</p>
+      <div class="max-w-sm mx-auto mb-4">
+  <label for="user-name" class="block text-left text-sm font-medium text-slate-700 mb-1">Seu nome</label>
+  <input id="user-name" type="text" placeholder="Digite seu nome" class="w-full px-3 py-2 rounded-lg border" />
+</div>
+<button onclick="startQuiz()" class="px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700">Iniciar</button>
+    </div>
+
+    <div id="quiz-screen" class="hidden">
+      <div class="flex justify-between items-center mb-4">
+        <span id="timer" class="font-semibold text-slate-700">Tempo: 10:00</span>
+        <span id="question-number" class="font-semibold text-slate-700">1</span>
+      </div>
+
+      <div class="w-full bg-slate-200 rounded-full h-3 mb-6">
+        <div id="progress-bar" class="bg-blue-600 h-3 rounded-full transition-all duration-500" style="width: 0%"></div>
+      </div>
+
+      <h2 id="question-text" class="text-lg font-semibold mb-4"></h2>
+      <div id="options" class="space-y-3"></div>
+      <button id="next-btn" onclick="nextQuestion()" disabled class="mt-6 px-5 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700">Próxima Questão</button>
+    </div>
+
+    <div id="result-screen" class="hidden text-center">
+      <h2 class="text-2xl font-bold mb-4">Resultado</h2>
+      <p id="score" class="mb-4 text-lg"></p>
+      <div id="review" class="text-left space-y-4"></div>
+      <button onclick="location.reload()" class="mt-6 px-6 py-3 bg-green-600 text-white rounded-lg hover:bg-green-700">Refazer Simulado</button>
+    </div>
+  </div>
+
+  <script>
+    const quizData = [
+ {
+    "question": "Qual comando é utilizado dentro de topology base no EIGRP Named Mode para filtrar prefixos com base em uma IP Prefix-List ou ACL?",
+    "options": [
+      "distribute-list (por exemplo, distribute-list prefix <nome> in|out <interface>).",
+      "metric rib-scale <valor>.",
+      "maximum-paths <valor>.",
+      "variance <valor>."
+    ],
+    "answer": "distribute-list (por exemplo, distribute-list prefix <nome> in|out <interface>).",
+    "explanation": "No EIGRP Named Mode, a filtragem de prefixos é feita com distribute-list referenciando uma Prefix-List ou ACL dentro de topology base."
+  },
+  {
+    "question": "Qual é a diferença operacional entre aplicar distribute-list na entrada (in) e na saída (out) de uma interface no EIGRP?",
+    "options": [
+      "Na entrada (in), o prefixo negado não entra na Topology Table local; na saída (out), o roteador mantém a rota na RIB local, mas não a anuncia aos vizinhos pela interface filtrada.",
+      "Na entrada (in), a rota vai para a RIB local mas não para a Topology Table; na saída (out), a adjacência com o vizinho é encerrada.",
+      "Na entrada (in), filtra apenas rotas estáticas; na saída (out), filtra apenas pacotes Hello.",
+      "Não há diferença prática entre in e out, pois ambos atuam apenas na tabela de vizinhos."
+    ],
+    "answer": "Na entrada (in), o prefixo negado não entra na Topology Table local; na saída (out), o roteador mantém a rota na RIB local, mas não a anuncia aos vizinhos pela interface filtrada.",
+    "explanation": "O filtro in impede que o prefixo recebido seja inserido na Topology Table local (e na RIB), enquanto o filtro out permite o uso local do prefixo mas bloqueia seu anúncio aos vizinhos naquela interface."
+  },
+  {
+    "question": "O que ocorre com a vizinhança EIGRP quando um distribute-list é aplicado ou alterado?",
+    "options": [
+      "O roteador envia atualizações de resincronização sem derrubar a adjacência EIGRP.",
+      "A adjacência EIGRP é encerrada imediatamente até que o comando clear ip route seja executado.",
+      "O Hold Time é zerado e o roteador entra em estado Active permanente.",
+      "A adjacência só se mantém se os K-Values forem alterados."
+    ],
+    "answer": "O roteador envia atualizações de resincronização sem derrubar a adjacência EIGRP.",
+    "explanation": "Aplicar distribute-list dispara atualizações de resincronização sem derrubar a vizinhança EIGRP."
+  },
+  {
+    "question": "Por que uma IP Prefix-List costuma ser preferível na filtragem de rotas em comparação a uma ACL?",
+    "options": [
+      "Pela precisão na correspondência de prefixos e máscaras.",
+      "Porque Prefix-Lists funcionam apenas fora do EIGRP Named Mode.",
+      "Porque ACLs não podem ser usadas com o comando distribute-list.",
+      "Porque Prefix-Lists dispensam a direção in ou out."
+    ],
+    "answer": "Pela precisão na correspondência de prefixos e máscaras.",
+    "explanation": "A IP Prefix-List é preferencial pela precisão na definição de prefixos e máscaras."
+  },
+  {
+    "question": "No exemplo de configuração com ip prefix-list PL_FILTRO_ENTRADA contendo deny 10.44.3.0/24 e permit 0.0.0.0/0 le 32 aplicada em in GigabitEthernet2, o que acontece com o prefixo 10.44.3.0/24 recebido por aquela interface?",
+    "options": [
+      "Ele é descartado antes de entrar na Topology Table e na RIB locais, enquanto os demais prefixos permitidos seguem normalmente.",
+      "Ele entra na RIB local com Administrative Distance 170, mas não é repassado a outros vizinhos.",
+      "Ele derruba a sessão EIGRP na interface GigabitEthernet2.",
+      "Ele é convertido automaticamente em rota de sumarização Null0."
+    ],
+    "answer": "Ele é descartado antes de entrar na Topology Table e na RIB locais, enquanto os demais prefixos permitidos seguem normalmente.",
+    "explanation": "Como 10.44.3.0/24 é negado na entrada (in) da GigabitEthernet2, ele não é inserido na Topology Table nem na RIB local."
+  },
+  {
+    "question": "Como o EIGRP organiza seu domínio de roteamento em comparação ao OSPF?",
+    "options": [
+      "O EIGRP opera como um domínio plano por Autonomous System (sem áreas), enquanto o OSPF exige hierarquia em duas camadas com Area 0 (backbone) conectando áreas periféricas.",
+      "O EIGRP exige Area 0 obrigatória para rotas internas, enquanto o OSPF opera em domínio plano sem áreas.",
+      "Ambos utilizam áreas hierárquicas idênticas com ABRs e ASBRs.",
+      "Nenhum dos dois utiliza conceitos de escopo topológico ou sumarização."
+    ],
+    "answer": "O EIGRP opera como um domínio plano por Autonomous System (sem áreas), enquanto o OSPF exige hierarquia em duas camadas com Area 0 (backbone) conectando áreas periféricas.",
+    "explanation": "O EIGRP não utiliza áreas como o OSPF; ele opera em um domínio plano dentro do mesmo autonomous-system, enquanto o OSPF exige a hierarquia com Area 0 e áreas periféricas."
+  },
+  {
+    "question": "Como a hierarquia e a contenção de escopo são construídas em um domínio EIGRP, já que o protocolo não possui áreas?",
+    "options": [
+      "De forma manual nas bordas por meio de sumarização (summary-address), roteadores eigrp stub e filtragem (distribute-list).",
+      "Automaticamente por meio de ABRs que dividem a LSDB em áreas Standard e NSSA.",
+      "Por meio da criação de múltiplas Area 0 dentro do mesmo processo EIGRP.",
+      "Apenas alterando o rib-scale para 128 em todos os roteadores."
+    ],
+    "answer": "De forma manual nas bordas por meio de sumarização (summary-address), roteadores eigrp stub e filtragem (distribute-list).",
+    "explanation": "Sem áreas nativas, o EIGRP delimita fronteiras e contém escopo nas interfaces de borda usando sumarização (summary-address), eigrp stub e filtragem (distribute-list)."
+  },
+  {
+    "question": "No OSPF, qual é o papel da Area 0 na arquitetura hierárquica?",
+    "options": [
+      "Atuar como área de trânsito central (backbone obrigatório) que conecta as áreas periféricas e isola LSDB e cálculo SPF dentro de cada área.",
+      "Substituir a tabela de roteamento por uma tabela de vizinhos sem cálculo SPF.",
+      "Permitir o uso de variance para balanceamento desigual entre áreas.",
+      "Eliminar a necessidade de roteadores ABR entre áreas diferentes."
+    ],
+    "answer": "Atuar como área de trânsito central (backbone obrigatório) que conecta as áreas periféricas e isola LSDB e cálculo SPF dentro de cada área.",
+    "explanation": "O OSPF utiliza uma área de trânsito central (Backbone Area 0) interligando áreas periféricas, isolando a LSDB e o cálculo SPF em cada área."
+  },
+  {
+    "question": "Onde o comando distribute-list é inserido dentro da hierarquia do EIGRP Named Mode?",
+    "options": [
+      "Dentro de topology base, sob address-family e router eigrp.",
+      "Diretamente na interface de rede sem entrar no processo EIGRP.",
+      "Apenas no modo de configuração global do roteador.",
+      "Dentro da configuração da interface Loopback0."
+    ],
+    "answer": "Dentro de topology base, sob address-family e router eigrp.",
+    "explanation": "No Named Mode, o distribute-list é configurado dentro do contexto topology base, sob a respectiva address-family e router eigrp."
+  },
+  {
+    "question": "Quando um prefixo é bloqueado por um distribute-list na saída (out) de uma interface, o que acontece com o roteador local?",
+    "options": [
+      "Ele pode utilizar normalmente a rota em sua própria RIB, mas não a anuncia aos vizinhos pela interface filtrada.",
+      "Ele remove a rota da RIB local e derruba todas as adjacências do AS.",
+      "Ele impede que o vizinho receba qualquer pacote Hello naquela interface.",
+      "Ele converte o prefixo em rota padrão 0.0.0.0/0."
+    ],
+    "answer": "Ele pode utilizar normalmente a rota em sua própria RIB, mas não a anuncia aos vizinhos pela interface filtrada.",
+    "explanation": "A filtragem na saída (out) mantém a rota disponível para uso local na RIB, impedindo apenas o seu anúncio aos vizinhos pela interface onde o filtro está aplicado."
+  }
+
+
+      // 👉 Adicione mais questões aqui
+    ];
+
+    // Randomiza ordem das questões
+    quizData.sort(() => Math.random() - 0.5);
+
+    let currentQuestionIndex = 0;
+    let score = 0;
+    let timer;
+    const totalTime = 10 * 60;
+    
+    // Armazena as respostas do usuário para revisão
+    let userAnswers = [];
+
+    const startScreen = document.getElementById("start-screen");
+    const quizScreen = document.getElementById("quiz-screen");
+    const resultScreen = document.getElementById("result-screen");
+    const questionTextEl = document.getElementById("question-text");
+    const optionsContainer = document.getElementById("options");
+    const nextBtn = document.getElementById("next-btn");
+    const scoreEl = document.getElementById("score");
+    const questionNumberEl = document.getElementById("question-number");
+    const timerEl = document.getElementById("timer");
+    const reviewEl = document.getElementById("review");
+
+const SIMULADO_ID = "teste01";
+const SIMULADO_TITULO = document.title || "Simulado";
+let startTime = null;
+let currentUserName = "";
+
+// Helpers para salvar resultados no LocalStorage
+function formatSeconds(s) {
+  const m = Math.floor(s / 60);
+  const r = s % 60;
+  return `${String(m).padStart(2, "0")}:${String(r).padStart(2, "0")}`;
+}
+function saveResult(record) {
+  try {
+    const raw = localStorage.getItem("simulados");
+    const arr = raw ? JSON.parse(raw) : [];
+    arr.push(record);
+    localStorage.setItem("simulados", JSON.stringify(arr));
+  } catch (e) { console.warn("Falha ao salvar resultado:", e); }
+}
+
+
+    function startQuiz() {
+  const nameInput = document.getElementById("user-name");
+  const nameVal = (nameInput?.value || "").trim();
+  if (!nameVal) { alert("Por favor, informe seu nome antes de iniciar."); return; }
+  currentUserName = nameVal;
+  startTime = Date.now();
+      startScreen.classList.add("hidden");
+      quizScreen.classList.remove("hidden");
+      showQuestion();
+      startTimer();
+    }
+
+    function startTimer() {
+      let timeLeft = totalTime;
+      timer = setInterval(() => {
+        const minutes = Math.floor(timeLeft / 60);
+        const seconds = timeLeft % 60;
+        timerEl.textContent = `Tempo: ${minutes}:${seconds < 10 ? "0" : ""}${seconds}`;
+        if (timeLeft-- <= 0) {
+          clearInterval(timer);
+          showResults();
+        }
+      }, 1000);
+    }
+
+    function updateProgressBar() {
+      const progress = ((currentQuestionIndex + 1) / quizData.length) * 100;
+      document.getElementById('progress-bar').style.width = `${progress}%`;
+    }
+
+    function showQuestion() {
+      const q = quizData[currentQuestionIndex];
+      questionNumberEl.textContent = `${currentQuestionIndex+1}/${quizData.length}`;
+      questionTextEl.textContent = q.question;
+      optionsContainer.innerHTML = '';
+
+      const shuffled = [...q.options].sort(() => Math.random() - 0.5);
+      shuffled.forEach(opt => {
+        const b = document.createElement("button");
+        b.textContent = opt;
+        b.classList.add("quiz-option","w-full","text-left","p-4","border-2","rounded-lg","transition-colors","duration-200","hover:bg-blue-100","hover:border-blue-400");
+        b.onclick = () => selectOption(b, opt);
+        optionsContainer.appendChild(b);
+      });
+
+      nextBtn.textContent = currentQuestionIndex === quizData.length - 1 ? "Ver Resultados" : "Próxima Questão";
+      nextBtn.disabled = true;
+
+      updateProgressBar();
+    }
+
+    function selectOption(button, selected) {
+      const q = quizData[currentQuestionIndex];
+      const buttons = document.querySelectorAll(".quiz-option");
+
+      buttons.forEach(b => b.disabled = true);
+
+      // Armazena a resposta do usuário para a revisão
+      userAnswers[currentQuestionIndex] = selected;
+
+      if (selected === q.answer) {
+        button.classList.add("bg-green-200","border-green-600");
+        score++;
+      } else {
+        button.classList.add("bg-red-200","border-red-600");
+        buttons.forEach(b => {
+          if (b.textContent === q.answer) b.classList.add("bg-green-200","border-green-600");
+        });
+      }
+
+      nextBtn.disabled = false;
+    }
+
+    function nextQuestion() {
+      currentQuestionIndex++;
+      if (currentQuestionIndex < quizData.length) {
+        showQuestion();
+      } else {
+        showResults();
+      }
+    }
+
+    function showResults() {
+  const endTime = Date.now();
+  const timeSpentSeconds = startTime ? Math.round((endTime - startTime) / 1000) : 0;
+  const resultRecord = {
+    id: String(Date.now()),
+    simuladoId: SIMULADO_ID,
+    simuladoTitle: SIMULADO_TITULO,
+    name: currentUserName,
+    score: score,
+    total: quizData.length,
+    percent: quizData.length ? (score / quizData.length) * 100 : 0,
+    timeSeconds: timeSpentSeconds,
+    timeFormatted: formatSeconds(timeSpentSeconds),
+    date: new Date().toISOString()
+  };
+  saveResult(resultRecord);
+      clearInterval(timer);
+      quizScreen.classList.add("hidden");
+      resultScreen.classList.remove("hidden");
+
+      const pct = quizData.length ? Math.round((score/quizData.length)*100) : 0;
+scoreEl.textContent = `Você acertou ${score} de ${quizData.length} questões (${pct}%). Tempo: ${formatSeconds(timeSpentSeconds)}.`;
+
+      reviewEl.innerHTML = quizData.map((q, i) => {
+        const isCorrect = userAnswers[i] === q.answer;
+        const resultClass = isCorrect ? "bg-green-100 border-green-600" : "bg-red-100 border-red-600";
+        return `
+          <div class="p-4 border rounded-lg ${resultClass}">
+            <p class="font-semibold">Q${i+1}: ${q.question}</p>
+            <p class="text-sm">Sua resposta: <span class="font-semibold">${userAnswers[i] || 'Não respondida'}</span></p>
+            <p class="text-sm">Resposta correta: <span class="font-semibold">${q.answer}</span></p>
+            <p class="text-slate-600 text-sm mt-1">${q.explanation}</p>
+          </div>
+        `;
+      }).join('');
+    }
+  </script>
+</body>
+</html>

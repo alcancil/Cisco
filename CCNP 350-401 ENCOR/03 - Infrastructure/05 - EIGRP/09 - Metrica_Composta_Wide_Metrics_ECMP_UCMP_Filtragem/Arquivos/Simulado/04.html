@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Simulado de EIGRP - Balanceamento de Carga Igual (ECMP) e Desigual (UCMP com variance e traffic-share)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-50 flex items-center justify-center min-h-screen p-6">
+
+  <div class="w-full max-w-2xl bg-white shadow-lg rounded-xl p-6">
+    <div id="start-screen" class="text-center">
+      <h1 class="text-2xl font-bold mb-4">Simulado de EIGRP - Balanceamento de Carga Igual (ECMP) e Desigual (UCMP com variance e traffic-share)</h1>
+      <p class="mb-6 text-slate-600">Este simulado contém 10 questões sobre  EIGRP - Balanceamento de Carga Igual (ECMP) e Desigual (UCMP com variance e traffic-share). Você terá 10 minutos para concluir.</p>
+      <div class="max-w-sm mx-auto mb-4">
+  <label for="user-name" class="block text-left text-sm font-medium text-slate-700 mb-1">Seu nome</label>
+  <input id="user-name" type="text" placeholder="Digite seu nome" class="w-full px-3 py-2 rounded-lg border" />
+</div>
+<button onclick="startQuiz()" class="px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700">Iniciar</button>
+    </div>
+
+    <div id="quiz-screen" class="hidden">
+      <div class="flex justify-between items-center mb-4">
+        <span id="timer" class="font-semibold text-slate-700">Tempo: 10:00</span>
+        <span id="question-number" class="font-semibold text-slate-700">1</span>
+      </div>
+
+      <div class="w-full bg-slate-200 rounded-full h-3 mb-6">
+        <div id="progress-bar" class="bg-blue-600 h-3 rounded-full transition-all duration-500" style="width: 0%"></div>
+      </div>
+
+      <h2 id="question-text" class="text-lg font-semibold mb-4"></h2>
+      <div id="options" class="space-y-3"></div>
+      <button id="next-btn" onclick="nextQuestion()" disabled class="mt-6 px-5 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700">Próxima Questão</button>
+    </div>
+
+    <div id="result-screen" class="hidden text-center">
+      <h2 class="text-2xl font-bold mb-4">Resultado</h2>
+      <p id="score" class="mb-4 text-lg"></p>
+      <div id="review" class="text-left space-y-4"></div>
+      <button onclick="location.reload()" class="mt-6 px-6 py-3 bg-green-600 text-white rounded-lg hover:bg-green-700">Refazer Simulado</button>
+    </div>
+  </div>
+
+  <script>
+    const quizData = [
+  {
+    "question": "O que caracteriza o balanceamento de carga igual (ECMP) por padrão no EIGRP?",
+    "options": [
+      "A instalação simultânea na RIB de múltiplos caminhos até o mesmo destino que possuem exatamente a mesma Feasible Distance (FD), até o padrão de 4 caminhos.",
+      "A instalação de caminhos com métricas diferentes desde que o multiplicador variance seja igual a 1.",
+      "O envio de 100% do tráfego apenas pelo primeiro vizinho encontrado na Topology Table.",
+      "A exigência de configurar obrigatoriamente o comando traffic-share min across-interfaces."
+    ],
+    "answer": "A instalação simultânea na RIB de múltiplos caminhos até o mesmo destino que possuem exatamente a mesma Feasible Distance (FD), até o padrão de 4 caminhos.",
+    "explanation": "Por padrão, caminhos com exatamente a mesma Feasible Distance (FD) são instalados na RIB como Successors para balanceamento igual (ECMP), com limite padrão de 4 caminhos."
+  },
+  {
+    "question": "Qual é o intervalo permitido para o comando maximum-paths no EIGRP e qual é o seu valor padrão?",
+    "options": [
+      "Permite valores de 1 a 32, sendo 4 o valor padrão.",
+      "Permite valores de 1 a 128, sendo 1 o valor padrão.",
+      "Permite valores de 2 a 16, sendo 2 o valor padrão.",
+      "Permite valores de 1 a 64, sendo 8 o valor padrão."
+    ],
+    "answer": "Permite valores de 1 a 32, sendo 4 o valor padrão.",
+    "explanation": "O comando maximum-paths <1-32> tem padrão igual a 4 no IOS / IOS-XE e pode ser ajustado até 32 (ou reduzido a 1 para desabilitar o balanceamento)."
+  },
+  {
+    "question": "Qual é o intervalo do multiplicador variance no EIGRP e qual é o seu valor padrão?",
+    "options": [
+      "Permite valores de 1 a 128, sendo 1 o valor padrão (que restringe o balanceamento apenas a custos iguais).",
+      "Permite valores de 1 a 32, sendo 4 o valor padrão.",
+      "Permite valores de 0 a 255, sendo 128 o valor padrão.",
+      "Permite valores de 1 a 65536, sendo 256 o valor padrão."
+    ],
+    "answer": "Permite valores de 1 a 128, sendo 1 o valor padrão (que restringe o balanceamento apenas a custos iguais).",
+    "explanation": "O comando variance <1-128> habilita o balanceamento de carga desigual (UCMP), tendo valor padrão 1, o que limita o balanceamento a caminhos de custo igual."
+  },
+  {
+    "question": "Quais são as duas condições obrigatórias para que um caminho alternativo participe do balanceamento desigual (UCMP)?",
+    "options": [
+      "Ser um Feasible Successor válido (RD < FD do Successor) E ter métrica total inferior a FD do Successor multiplicado por variance.",
+      "Ter RD maior que FD do Successor E ter métrica total exatamente igual à do Successor.",
+      "Ser um Feasible Successor válido (RD >= FD) E possuir interface Loopback ativa.",
+      "Ter apenas métrica total menor que o variance, dispensando a condição RD < FD."
+    ],
+    "answer": "Ser um Feasible Successor válido (RD < FD do Successor) E ter métrica total inferior a FD do Successor multiplicado por variance.",
+    "explanation": "Para entrar na RIB em UCMP, o caminho deve atender à Feasibility Condition (RD < FD) e ter sua métrica total abaixo do limite FD x variance."
+  },
+  {
+    "question": "No cenário de exemplo em R01 com FD = 2000 e variance 3 (limite = 6000), por que o Caminho 3 (Métrica 3500, RD = 2200) é rejeitado do UCMP?",
+    "options": [
+      "Porque apesar de a métrica 3500 estar abaixo do limite 6000, ele falha na Feasibility Condition (RD 2200 não é menor que FD 2000).",
+      "Porque o valor de variance 3 é maior que o número de rotas na RIB.",
+      "Porque o RD 2200 é menor que o FD 2000 e gera loop.",
+      "Porque o Caminho 3 exige traffic-share min across-interfaces para entrar."
+    ],
+    "answer": "Porque apesar de a métrica 3500 estar abaixo do limite 6000, ele falha na Feasibility Condition (RD 2200 não é menor que FD 2000).",
+    "explanation": "Mesmo que a métrica total (3500) seja menor que o limite (6000), falhar em RD < FD (2200 < 2000 é falso) bloqueia o caminho do UCMP por risco de loop."
+  },
+  {
+    "question": "No cenário de exemplo em R01 com FD = 2000 e variance 3 (limite = 6000), o que ocorre com o Caminho 2 (Métrica 4000, RD = 1500)?",
+    "options": [
+      "Ele entra na RIB com traffic share 1 porque atende a RD < FD (1500 < 2000) e sua métrica está abaixo do limite (4000 < 6000).",
+      "Ele é bloqueado do UCMP porque sua métrica 4000 é o dobro da métrica 2000.",
+      "Ele recebe traffic share 2 e substitui o Successor.",
+      "Ele permanece apenas na Topology Table sem entrar na RIB."
+    ],
+    "answer": "Ele entra na RIB com traffic share 1 porque atende a RD < FD (1500 < 2000) e sua métrica está abaixo do limite (4000 < 6000).",
+    "explanation": "O Caminho 2 é um Feasible Successor (1500 < 2000) e tem métrica inferior ao limite de 6000 (4000 < 6000), entrando na RIB com traffic share 1."
+  },
+  {
+    "question": "Como o EIGRP calcula o traffic share count quando múltiplos caminhos entram na RIB via variance?",
+    "options": [
+      "De forma inversamente proporcional à métrica de cada rota.",
+      "De forma diretamente proporcional ao maior valor de métrica.",
+      "Atribuindo sempre o valor fixo 1 a todas as rotas instaladas.",
+      "Dividindo o valor de variance pelo número de interfaces físicas do roteador."
+    ],
+    "answer": "De forma inversamente proporcional à métrica de cada rota.",
+    "explanation": "O traffic share count é calculado de forma inversamente proporcional às métricas das rotas instaladas na RIB."
+  },
+  {
+    "question": "Se um caminho primário tem métrica 2000 e o caminho secundário tem métrica 4000 com variance 3 e traffic-share balanced, qual é a proporção de tráfego?",
+    "options": [
+      "Traffic share 2 para o caminho de métrica 2000 e traffic share 1 para o caminho de métrica 4000 (2/3 e 1/3 do tráfego).",
+      "Traffic share 1 para o caminho de métrica 2000 e traffic share 2 para o caminho de métrica 4000.",
+      "Divisão exata de 50% para cada caminho independentemente da métrica.",
+      "100% do tráfego vai apenas para o caminho de métrica 4000."
+    ],
+    "answer": "Traffic share 2 para o caminho de métrica 2000 e traffic share 1 para o caminho de métrica 4000 (2/3 e 1/3 do tráfego).",
+    "explanation": "Como a métrica 2000 é metade da métrica 4000, o caminho de menor custo recebe o dobro de traffic share (2 contra 1, ou 2/3 vs. 1/3)."
+  },
+  {
+    "question": "Qual é o comportamento do comando traffic-share min across-interfaces?",
+    "options": [
+      "Instala os caminhos na RIB para convergência rápida, mas encaminha tráfego ativo apenas pelo caminho de menor métrica.",
+      "Desativa o algoritmo DUAL e força o uso de rotas estáticas.",
+      "Distribui o tráfego igualmente em 50/50 entre caminhos de métricas diferentes.",
+      "Remove o Successor da RIB e mantém apenas o Feasible Successor."
+    ],
+    "answer": "Instala os caminhos na RIB para convergência rápida, mas encaminha tráfego ativo apenas pelo caminho de menor métrica.",
+    "explanation": "Com traffic-share min across-interfaces, os caminhos permanecem instalados na RIB para convergência rápida, mas o encaminhamento ativo ocorre apenas pelo caminho de menor métrica."
+  },
+  {
+    "question": "No EIGRP Named Mode, onde os comandos variance, traffic-share e maximum-paths são configurados?",
+    "options": [
+      "Dentro do submodo topology base (sob address-family e router eigrp).",
+      "Diretamente na interface física com o comando ip variance.",
+      "Apenas no modo de configuração global.",
+      "Dentro do modo af-interface sem entrar em topology base."
+    ],
+    "answer": "Dentro do submodo topology base (sob address-family e router eigrp).",
+    "explanation": "No EIGRP Named Mode, variance, traffic-share e maximum-paths são configurados dentro de topology base."
+  }
+    
+
+      // 👉 Adicione mais questões aqui
+    ];
+
+    // Randomiza ordem das questões
+    quizData.sort(() => Math.random() - 0.5);
+
+    let currentQuestionIndex = 0;
+    let score = 0;
+    let timer;
+    const totalTime = 10 * 60;
+    
+    // Armazena as respostas do usuário para revisão
+    let userAnswers = [];
+
+    const startScreen = document.getElementById("start-screen");
+    const quizScreen = document.getElementById("quiz-screen");
+    const resultScreen = document.getElementById("result-screen");
+    const questionTextEl = document.getElementById("question-text");
+    const optionsContainer = document.getElementById("options");
+    const nextBtn = document.getElementById("next-btn");
+    const scoreEl = document.getElementById("score");
+    const questionNumberEl = document.getElementById("question-number");
+    const timerEl = document.getElementById("timer");
+    const reviewEl = document.getElementById("review");
+
+const SIMULADO_ID = "teste01";
+const SIMULADO_TITULO = document.title || "Simulado";
+let startTime = null;
+let currentUserName = "";
+
+// Helpers para salvar resultados no LocalStorage
+function formatSeconds(s) {
+  const m = Math.floor(s / 60);
+  const r = s % 60;
+  return `${String(m).padStart(2, "0")}:${String(r).padStart(2, "0")}`;
+}
+function saveResult(record) {
+  try {
+    const raw = localStorage.getItem("simulados");
+    const arr = raw ? JSON.parse(raw) : [];
+    arr.push(record);
+    localStorage.setItem("simulados", JSON.stringify(arr));
+  } catch (e) { console.warn("Falha ao salvar resultado:", e); }
+}
+
+
+    function startQuiz() {
+  const nameInput = document.getElementById("user-name");
+  const nameVal = (nameInput?.value || "").trim();
+  if (!nameVal) { alert("Por favor, informe seu nome antes de iniciar."); return; }
+  currentUserName = nameVal;
+  startTime = Date.now();
+      startScreen.classList.add("hidden");
+      quizScreen.classList.remove("hidden");
+      showQuestion();
+      startTimer();
+    }
+
+    function startTimer() {
+      let timeLeft = totalTime;
+      timer = setInterval(() => {
+        const minutes = Math.floor(timeLeft / 60);
+        const seconds = timeLeft % 60;
+        timerEl.textContent = `Tempo: ${minutes}:${seconds < 10 ? "0" : ""}${seconds}`;
+        if (timeLeft-- <= 0) {
+          clearInterval(timer);
+          showResults();
+        }
+      }, 1000);
+    }
+
+    function updateProgressBar() {
+      const progress = ((currentQuestionIndex + 1) / quizData.length) * 100;
+      document.getElementById('progress-bar').style.width = `${progress}%`;
+    }
+
+    function showQuestion() {
+      const q = quizData[currentQuestionIndex];
+      questionNumberEl.textContent = `${currentQuestionIndex+1}/${quizData.length}`;
+      questionTextEl.textContent = q.question;
+      optionsContainer.innerHTML = '';
+
+      const shuffled = [...q.options].sort(() => Math.random() - 0.5);
+      shuffled.forEach(opt => {
+        const b = document.createElement("button");
+        b.textContent = opt;
+        b.classList.add("quiz-option","w-full","text-left","p-4","border-2","rounded-lg","transition-colors","duration-200","hover:bg-blue-100","hover:border-blue-400");
+        b.onclick = () => selectOption(b, opt);
+        optionsContainer.appendChild(b);
+      });
+
+      nextBtn.textContent = currentQuestionIndex === quizData.length - 1 ? "Ver Resultados" : "Próxima Questão";
+      nextBtn.disabled = true;
+
+      updateProgressBar();
+    }
+
+    function selectOption(button, selected) {
+      const q = quizData[currentQuestionIndex];
+      const buttons = document.querySelectorAll(".quiz-option");
+
+      buttons.forEach(b => b.disabled = true);
+
+      // Armazena a resposta do usuário para a revisão
+      userAnswers[currentQuestionIndex] = selected;
+
+      if (selected === q.answer) {
+        button.classList.add("bg-green-200","border-green-600");
+        score++;
+      } else {
+        button.classList.add("bg-red-200","border-red-600");
+        buttons.forEach(b => {
+          if (b.textContent === q.answer) b.classList.add("bg-green-200","border-green-600");
+        });
+      }
+
+      nextBtn.disabled = false;
+    }
+
+    function nextQuestion() {
+      currentQuestionIndex++;
+      if (currentQuestionIndex < quizData.length) {
+        showQuestion();
+      } else {
+        showResults();
+      }
+    }
+
+    function showResults() {
+  const endTime = Date.now();
+  const timeSpentSeconds = startTime ? Math.round((endTime - startTime) / 1000) : 0;
+  const resultRecord = {
+    id: String(Date.now()),
+    simuladoId: SIMULADO_ID,
+    simuladoTitle: SIMULADO_TITULO,
+    name: currentUserName,
+    score: score,
+    total: quizData.length,
+    percent: quizData.length ? (score / quizData.length) * 100 : 0,
+    timeSeconds: timeSpentSeconds,
+    timeFormatted: formatSeconds(timeSpentSeconds),
+    date: new Date().toISOString()
+  };
+  saveResult(resultRecord);
+      clearInterval(timer);
+      quizScreen.classList.add("hidden");
+      resultScreen.classList.remove("hidden");
+
+      const pct = quizData.length ? Math.round((score/quizData.length)*100) : 0;
+scoreEl.textContent = `Você acertou ${score} de ${quizData.length} questões (${pct}%). Tempo: ${formatSeconds(timeSpentSeconds)}.`;
+
+      reviewEl.innerHTML = quizData.map((q, i) => {
+        const isCorrect = userAnswers[i] === q.answer;
+        const resultClass = isCorrect ? "bg-green-100 border-green-600" : "bg-red-100 border-red-600";
+        return `
+          <div class="p-4 border rounded-lg ${resultClass}">
+            <p class="font-semibold">Q${i+1}: ${q.question}</p>
+            <p class="text-sm">Sua resposta: <span class="font-semibold">${userAnswers[i] || 'Não respondida'}</span></p>
+            <p class="text-sm">Resposta correta: <span class="font-semibold">${q.answer}</span></p>
+            <p class="text-slate-600 text-sm mt-1">${q.explanation}</p>
+          </div>
+        `;
+      }).join('');
+    }
+  </script>
+</body>
+</html>
