@@ -1182,8 +1182,6 @@ P 10.44.1.0/24, 1 successors, FD is 2048000
 R01#
 ```
 
----CONTINUAR DAQUI---
-
 ### Comportamento em Domínio Plano EIGRP vs. Hierarquia OSPF
 
 Durante a bancada, observe que o EIGRP opera em um **domínio plano por Autonomous System (`AS 100`)**, sem divisões nativas em *Area 0* ou áreas periféricas como no OSPF. Por esse motivo, a contenção de escopo, a restrição de prefixos (`distribute-list`), a sumarização (`summary-address`) e o isolamento de borda (`eigrp stub`) são aplicados explicitamente nos pontos de controle da topologia.

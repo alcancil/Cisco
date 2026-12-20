@@ -835,8 +835,6 @@ Key-chain EIGRP_CHAIN:
 R02#
 ```
 
----CONTINUAR DAQUI---
-
 ## Lab 08 — Comportamento em Prova e Produção: Timers Assimétricos
 
 ### 1. Funcionamento Base e Validação Inicial
