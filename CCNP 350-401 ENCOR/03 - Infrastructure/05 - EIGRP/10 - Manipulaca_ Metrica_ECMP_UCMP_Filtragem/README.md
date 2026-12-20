@@ -14,6 +14,7 @@
     - [Por que o caminho via `R03` (`10.13.0.2` / `GigabitEthernet2`) não recebe tráfego](#por-que-o-caminho-via-r03-101302--gigabitethernet2-não-recebe-tráfego)
     - [Medição da Wide Metric (64 bits) vs. Métrica na RIB (`rib-scale 128`)](#medição-da-wide-metric-64-bits-vs-métrica-na-rib-rib-scale-128)
     - [Ativação de `variance`, *Feasibility Condition* e `traffic share count`](#ativação-de-variance-feasibility-condition-e-traffic-share-count)
+      - [Validação após remoção da filtragem em `GigabitEthernet2`](#validação-após-remoção-da-filtragem-em-gigabitethernet2)
   - [3. Filtragem de Prefixos (`distribute-list` e Prefix-List) nas Redes `10.44.1.0/24`–`10.44.3.0/24`](#3-filtragem-de-prefixos-distribute-list-e-prefix-list-nas-redes-1044102410443024)
     - [Controle de Entrada (`in`) e Saída (`out`) em `topology base`](#controle-de-entrada-in-e-saída-out-em-topology-base)
     - [Comportamento em Domínio Plano EIGRP vs. Hierarquia OSPF](#comportamento-em-domínio-plano-eigrp-vs-hierarquia-ospf)
@@ -40,8 +41,8 @@ flowchart LR
     R03["R03<br/>(Caminho Alternativo)"]
     R04["R04<br/>(Origem Prefixos 10.44.1-3.0/24)"]
 
-    R01 -- "Gi0/1 ↔ Gi0/1<br/>10.12.0.0/30 (Caminho</br> Primário)" --> R02
-    R01 -- "Gi0/2 ↔ Gi0/1<br/>10.13.0.0/30 (Delay</br> Ajustável / UCMP)" --> R03
+    R01 -- "Gi0/1 ↔ Gi0/1<br/>10.12.0.0/30 (Caminho Primário)" --> R02
+    R01 -- "Gi0/2 ↔ Gi0/1<br/>10.13.0.0/30 (Delay Ajustável / UCMP)" --> R03
     R02 -- "Gi0/2 ↔ Gi0/1<br/>10.24.0.0/30" --> R04
     R03 -- "Gi0/2 ↔ Gi0/2<br/>10.34.0.0/30" --> R04
 
@@ -61,15 +62,15 @@ flowchart LR
 
 Para que todos os comandos deste roteiro funcionem exatamente como documentados, conecte os nós no **EVE-NG** seguindo rigorosamente o mapeamento ponta a ponto abaixo:
 
-| Enlace                     | Roteador A | Interface A          | IP / Máscara A | Roteador B | Interface B          | IP / Máscara B | Sub-rede       |
-| :---                       | :---       | :---                 | :---           | :---       | :---                 | :---           | :---           |
-| **Link 1 (Primário)**      | `R01`      | `GigabitEthernet0/1` | `10.12.0.1/30` | `R02`      | `GigabitEthernet0/1` | `10.12.0.2/30` | `10.12.0.0/30` |
-| **Link 2 (Alternativo)**   | `R01`      | `GigabitEthernet0/2` | `10.13.0.1/30` | `R03`      | `GigabitEthernet0/1` | `10.13.0.2/30` | `10.13.0.0/30` |
-| **Link 3 (Backbone Sup.)** | `R02`      | `GigabitEthernet0/2` | `10.24.0.1/30` | `R04`      | `GigabitEthernet0/1` | `10.24.0.2/30` | `10.24.0.0/30` |
-| **Link 4 (Backbone Inf.)** | `R03`      | `GigabitEthernet0/2` | `10.34.0.1/30` | `R04`      | `GigabitEthernet0/2` | `10.34.0.2/30` | `10.34.0.0/30` |
-| **Destino 1 (`R04`)**      | `R04`      | `Loopback1`          | `10.44.1.1/24` | —          | —                    | —              | `10.44.1.0/24` |
-| **Destino 2 (`R04`)**      | `R04`      | `Loopback2`          | `10.44.2.1/24` | —          | —                    | —              | `10.44.2.0/24` |
-| **Destino 3 (`R04`)**      | `R04`      | `Loopback3`          | `10.44.3.1/24` | —          | —                    | —              | `10.44.3.0/24` |
+| Enlace | Roteador A | Interface A | IP / Máscara A | Roteador B | Interface B | IP / Máscara B | Sub-rede |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| **Link 1 (Primário)** | `R01` | `GigabitEthernet0/1` | `10.12.0.1/30` | `R02` | `GigabitEthernet0/1` | `10.12.0.2/30` | `10.12.0.0/30` |
+| **Link 2 (Alternativo)** | `R01` | `GigabitEthernet0/2` | `10.13.0.1/30` | `R03` | `GigabitEthernet0/1` | `10.13.0.2/30` | `10.13.0.0/30` |
+| **Link 3 (Backbone Sup.)** | `R02` | `GigabitEthernet0/2` | `10.24.0.1/30` | `R04` | `GigabitEthernet0/1` | `10.24.0.2/30` | `10.24.0.0/30` |
+| **Link 4 (Backbone Inf.)** | `R03` | `GigabitEthernet0/2` | `10.34.0.1/30` | `R04` | `GigabitEthernet0/2` | `10.34.0.2/30` | `10.34.0.0/30` |
+| **Destino 1 (`R04`)** | `R04` | `Loopback1` | `10.44.1.1/24` | — | — | — | `10.44.1.0/24` |
+| **Destino 2 (`R04`)** | `R04` | `Loopback2` | `10.44.2.1/24` | — | — | — | `10.44.2.0/24` |
+| **Destino 3 (`R04`)** | `R04` | `Loopback3` | `10.44.3.1/24` | — | — | — | `10.44.3.0/24` |
 
 ![TOPOLOGIA_LAB_EIGRP](./Imagens/01.png)
 
@@ -519,7 +520,7 @@ P 10.44.1.0/24, 1 successors, FD is 2048000
 - Repare que o **RD** (`1392640`) anunciado por `10.13.0.2` continua menor que o **FD** (`2048000`), mas `Number of secondary paths: 0` indica que esse caminho não foi classificado como *Feasible Successor* (ou a métrica de `66928640` está bem acima de `2048000`, exigindo um `variance` maior — como `variance 33`, já que $66928640 / 2048000 \approx 32{,}68$ — caso você queira incluí-lo em UCMP sem reduzir o *delay*).
 - O prefixo `10.13.0.0/30` (conectado na `GigabitEthernet2`) passa a ter métrica `66191360` e perde o posto de melhor caminho para `10.12.0.2` (`3276800`), enquanto `10.34.0.0/30` passa a ter `FD is 2621440` via `10.12.0.2`.
 
-Antes de aplicarmos a offset-list, vamos verificar os valores atuais de Feasible Distance (FD), Reported Distance (RD) e a métrica composta da rota na Topology Table (incluindo all-links para visualizar o caminho secundário via GigabitEthernet2 / 10.13.0.2) e na RIB do R01:
+Antes de aplicarmos a `offset-list`, vamos verificar os valores atuais de Feasible Distance (FD), Reported Distance (RD) e a métrica composta da rota na Topology Table (incluindo `all-links` para visualizar o caminho secundário via `GigabitEthernet2` / `10.13.0.2`) e na RIB do `R01`:
 
 - **`show ip eigrp topology 10.44.1.0 255.255.255.0`**
 - **`show ip eigrp topology all-links sorted`**
@@ -527,9 +528,9 @@ Antes de aplicarmos a offset-list, vamos verificar os valores atuais de Feasible
 
 O que observar antes e depois da configuração:
 
-- Na Topology Table (show ip eigrp topology e all-links): Observe a Wide Metric composta do caminho via 10.13.0.2 (GigabitEthernet2), o valor de Reported Distance (RD) anunciado por R03 e se o caminho permanece elegível como Feasible Successor (RD<FDRD<FD). Como o caminho principal (Successor) está via 10.12.0.2 (GigabitEthernet1), o comando show ip eigrp topology all-links permite inspecionar diretamente o descritor da interface GigabitEthernet2 (10.13.0.2) mesmo quando ele não está promovido a Feasible Successor.
-- Na RIB (show ip route): Verifique o next-hop ativo instalado na tabela de roteamento e a métrica escalonada de 32 bits (resultado da divisão da Wide Metric pelo metric rib-scale padrão de 128).
-- Seletividade da ACL: Confirme também um prefixo fora da ACL_REDES_10_44 (como 10.34.0.0/30) para validar que apenas os prefixos permitidos na ACL recebem o incremento de 256000.
+- Na Topology Table (`show ip eigrp topology` e `all-links`): Observe a Wide Metric composta do caminho via `10.13.0.2` (`GigabitEthernet2`), o valor de Reported Distance (RD) anunciado por `R03` e se o caminho permanece elegível como Feasible Successor ($RD < FD$). Como o caminho principal (Successor) está via `10.12.0.2` (`GigabitEthernet1`), o comando `show ip eigrp topology all-links` permite inspecionar diretamente o descritor da interface `GigabitEthernet2` (`10.13.0.2`) mesmo quando ele não está promovido a Feasible Successor.
+- Na RIB (`show ip route`): Verifique o next-hop ativo instalado na tabela de roteamento e a métrica escalonada de 32 bits (resultado da divisão da Wide Metric pelo `metric rib-scale` padrão de `128`).
+- Seletividade da ACL: Confirme também um prefixo fora da `ACL_REDES_10_44` (como `10.34.0.0/30`) para validar que apenas os prefixos permitidos na ACL recebem o incremento de `256000`.
 
 ```iosxe
 R01#show ip eigrp topology 10.44.1.0 255.255.255.0
@@ -595,10 +596,10 @@ Routing entry for 10.44.1.0/24
 R01#
 ```
 
-Pelas saídas dos comandos podemos notar que o caminho principal (Successor) via 10.12.0.2 (GigabitEthernet1) apresenta os seguintes valores de referência:
+Pelas saídas dos comandos podemos notar que o caminho principal (Successor) via `10.12.0.2` (`GigabitEthernet1`) apresenta os seguintes valores de referência:
 
 - **1 Successor(s), FD is 2048000 (Wide Metric na Topology Table)**
-- **metric 16000 (métrica escalonada na RIB: 2048000/128=160002048000/128=16000)**
+- **metric 16000 (métrica escalonada na RIB:** $2048000 / 128 = 16000$**)**
 
 Agora vamos aplicar a `offset-list` na entrada da interface `GigabitEthernet2` (`10.13.0.2`) e, em seguida, inspecionar a diferença específica no caminho aprendido por `GigabitEthernet2`:
 
@@ -671,7 +672,7 @@ R01#
 
 **O que validar na saída de `show ip eigrp topology all-links sorted`:**
 
-- Confirme nos prefixos `10.44.1.0/24`, `10.44.2.0/24` e `10.44.3.0/24` que o caminho via `10.13.0.2` (`GigabitEthernet2`) recebeu o acréscimo de `+256000` na métrica composta em relação ao valor anterior (`66928640` → `67184640`, mantendo o *RD* anunciado em `1392640`), enquanto o caminho via `10.12.0.2` (`GigabitEthernet1`) segue com `(2048000/1392640)` e `FD is 2048000`.
+- Confirme nos prefixos `10.44.1.0/24`, `10.44.2.0/24` e `10.44.3.0/24` que o caminho via `10.13.0.2` (`GigabitEthernet2`) recebeu o acréscimo de `+256000` na métrica composta em relação ao valor anterior (`66928640` → `67184640`, elevando também o *RD* reportado para `1648640`), enquanto o caminho via `10.12.0.2` (`GigabitEthernet1`) segue com `(2048000/1392640)` e `FD is 2048000`.
 - Verifique no prefixo `10.34.0.0/30` que a entrada via `10.13.0.2` (`GigabitEthernet2`) permanece com `(66846720/1310720)` devido ao `delay 100` na interface, sem o incremento de `256000`, já que `10.34.0.0/30` não casa com a `ACL_REDES_10_44`.
 - Observe como o `offset-list` atua seletivamente sobre os prefixos da `ACL_REDES_10_44` recebidos na entrada de `GigabitEthernet2`, somando `+256000` à métrica daquele caminho.
 
@@ -695,22 +696,22 @@ $$\text{Métrica}_{\text{RIB}} = \frac{\text{Wide Metric}}{\text{rib-scale}} \qu
 
 Registre na tabela abaixo os valores coletados para o prefixo `10.44.1.0/24` em `R01`:
 
-| Caminho / Interface em `R01`              | Wide Metric na Topology Table | `rib-scale` Ativo | Métrica Esperada na RIB ($\text{Wide Metric} / 128$) | Métrica Observada em `show ip route` |
-| :---                                      | :---                          | :---              | :---                                                 | :---                                 |
-| Caminho via `R02` (`Gi0/1` → `10.12.0.2`) |                               | `128`             |                                                      |                                      |
-| Caminho via `R03` (`Gi0/2` → `10.13.0.2`) |                               | `128`             |                                                      |                                      |
+| Caminho / Interface em `R01` | Wide Metric na Topology Table | `rib-scale` Ativo | Métrica Esperada na RIB ($\text{Wide Metric} / 128$) | Métrica Observada em `show ip route` |
+| :--- | :--- | :--- | :--- | :--- |
+| Caminho via `R02` (`Gi0/1` → `10.12.0.2`) | | `128` | | |
+| Caminho via `R03` (`Gi0/2` → `10.13.0.2`) | | `128` | | |
 
 <details>
 <summary>Ver resposta / valores coletados para 10.44.1.0/24</summary>
 
-| Caminho / Interface em `R01`              | Wide Metric na Topology Table   | `rib-scale` Ativo | Métrica Esperada na RIB ($\text{Wide Metric} / 128$) | Métrica Observada em `show ip route` |
-| :---                                      | :---                            | :---              | :---                                                 | :---                                 |
-| Caminho via `R02` (`Gi0/1` → `10.12.0.2`) | `2048000`                       | `128`             | `16000`                                              | `16000`                              |
-| Caminho via `R03` (`Gi0/2` → `10.13.0.2`) | *Sem entrada p/ `10.44.1.0/24`* | `128`             | —                                                    | —                                    |
+| Caminho / Interface em `R01` | Wide Metric na Topology Table | `rib-scale` Ativo | Métrica Esperada na RIB ($\text{Wide Metric} / 128$) | Métrica Observada em `show ip route` |
+| :--- | :--- | :--- | :--- | :--- |
+| Caminho via `R02` (`Gi0/1` → `10.12.0.2`) | `2048000` | `128` | `16000` | `16000` |
+| Caminho via `R03` (`Gi0/2` → `10.13.0.2`) | *Sem entrada p/ `10.44.1.0/24`* | `128` | — | — |
 
 Cálculo de conferência para o caminho via `R02`: $2048000 / 128 = 16000$.
 
-**Comandos de verificação em R01**  
+**Comandos de verificação em R01**
 
 - **`show ip eigrp topology 10.44.1.0 255.255.255.0`**
 - **`show ip eigrp topology all-links sorted`**
@@ -719,10 +720,10 @@ Cálculo de conferência para o caminho via `R02`: $2048000 / 128 = 16000$.
 
 Onde ler cada dado que vai para a tabela
 
-- **Wide Metric na Topology Table:** Olhe o campo FD is <valor> ou o primeiro número de Composite metric is (<Wide_Metric>/<RD>) no show ip eigrp topology ... (no seu exemplo anterior, 2048000 para 10.44.1.0/24 via 10.12.0.2).
-- **rib-scale ativo**: No EIGRP Named Mode, o padrão é 128 a menos que você tenha configurado metric rib-scale <valor> dentro de topology base — você confirma isso no show running-config | section router eigrp ENCOR_LAB (se não aparecer linha metric rib-scale, continua em 128).
+- **Wide Metric na Topology Table:** Olhe o campo `FD is <valor>` ou o primeiro número de `Composite metric is (<Wide_Metric>/<RD>)` no `show ip eigrp topology ...` (no seu exemplo anterior, `2048000` para `10.44.1.0/24` via `10.12.0.2`).
+- **`rib-scale` ativo:** No EIGRP Named Mode, o padrão é `128` a menos que você tenha configurado `metric rib-scale <valor>` dentro de `topology base` — você confirma isso no `show running-config | section router eigrp ENCOR_LAB` (se não aparecer linha `metric rib-scale`, continua em `128`).
 - **Métrica esperada na RIB:** Calcule $\text{Wide Metric} / 128$ (ex.: $2048000 / 128 = 16000$).
-- **Métrica observada em show ip route**: Olhe a linha Known via "eigrp 100", distance 90, metric <valor> ou Route metric is <valor> (no seu exemplo, 16000).
+- **Métrica observada em `show ip route`:** Olhe a linha `Known via "eigrp 100", distance 90, metric <valor>` ou `Route metric is <valor>` (no seu exemplo, `16000`).
 
 ```iosxe
 R01#show ip eigrp topology 10.44.1.0 255.255.255.0
@@ -849,7 +850,7 @@ R01# show eigrp address-family ipv4 topology 10.44.1.0 255.255.255.0
 R01# show ip route 10.44.1.0
 ```
 
-Vamos vericficar antes de aplicar as configurações.
+Vamos verificar antes de aplicar as configurações.
 
 ```iosxe
 R01#show eigrp address-family ipv4 topology 10.44.1.0 255.255.255.0
@@ -917,7 +918,9 @@ R01(config-router-af-topology)# exit-af-topology
 R01(config-router-af)# exit-address-family
 ```
 
-Vamos analisar novamente:
+#### Validação após remoção da filtragem em `GigabitEthernet2`
+
+Ao remover a `distribute-list` (e `offset-list`) na interface `GigabitEthernet2` de `R01`, ambos os descritores voltaram a aparecer na *Topology Table* e na *RIB*:
 
 ```iosxe
 R01#show eigrp address-family ipv4 topology 10.44.1.0 255.255.255.0
@@ -945,19 +948,19 @@ EIGRP-IPv4 VR(ENCOR_LAB) Topology Entry for AS(100)/ID(1.1.1.1) for 10.44.1.0/24
         Hop count is 2
         Originating router is 4.4.4.4
 R01#
-
+R01#
 R01#show ip route 10.44.1.0
 Routing entry for 10.44.1.0/24
   Known via "eigrp 100", distance 90, metric 16000, type internal
   Redistributing via eigrp 100
-  Last update from 10.13.0.2 on GigabitEthernet2, 00:01:07 ago
+  Last update from 10.13.0.2 on GigabitEthernet2, 00:01:52 ago
   Routing Descriptor Blocks:
-    10.13.0.2, from 10.13.0.2, 00:01:07 ago, via GigabitEthernet2
+    10.13.0.2, from 10.13.0.2, 00:01:52 ago, via GigabitEthernet2
       Route metric is 16000, traffic share count is 1
       Total delay is 21 microseconds, minimum bandwidth is 1000000 Kbit
       Reliability 255/255, minimum MTU 1500 bytes
       Loading 1/255, Hops 2
-  * 10.12.0.2, from 10.12.0.2, 00:01:07 ago, via GigabitEthernet1
+- 10.12.0.2, from 10.12.0.2, 00:01:52 ago, via GigabitEthernet1
       Route metric is 16000, traffic share count is 1
       Total delay is 21 microseconds, minimum bandwidth is 1000000 Kbit
       Reliability 255/255, minimum MTU 1500 bytes
@@ -965,7 +968,9 @@ Routing entry for 10.44.1.0/24
 R01#
 ```
 
-Não houve alteração na saída para `10.44.1.0/24` após aplicar `variance 3`, `traffic-share balanced` e `maximum-paths 4`: continuam existindo **2 caminhos** na *Topology Table* (`2 Successor(s)`, `FD is 2048000`, `RIB is 16000`), tanto via `10.12.0.2` (`GigabitEthernet1`) quanto via `10.13.0.2` (`GigabitEthernet2`), ambos com métrica composta `(2048000/1392640)`. Na *RIB*, ambos permanecem instalados com `Route metric is 16000` e `traffic share count is 1`, mantendo o balanceamento igualitário (**ECMP**). Como os dois caminhos já empatam na menor métrica (não há um caminho alternativo com custo superior elegível para testar o teto de `variance`), o `traffic share count` não muda em relação ao cenário base.
+**Análise do resultado:**
+- Com a remoção do filtro em `GigabitEthernet2`, os dois caminhos (`10.12.0.2` via `Gi1` e `10.13.0.2` via `Gi2`) voltaram a ficar presentes na *Topology Table* e na *RIB*.
+- Como ambos apresentam exatamente a mesma métrica (`2048000` / `RIB 16000`), o estado atual é **`2 Successor(s)`** com `traffic share count is 1` nos dois caminhos (**ECMP**). Para observar **UCMP** (`traffic share count` assimétrico, ex.: `2/1` ou `3/1`), basta aplicar um aumento moderado de métrica apenas em `Gi2` (mantendo $\text{Métrica}_{\text{R03}} < \text{FD}_{\text{R02}} \times \text{variance}$ e $\text{RD}_{\text{R03}} < \text{FD}_{\text{R02}}$).
 
 **O que olhar ao testar UCMP:**
 
@@ -987,7 +992,7 @@ R01# show interfaces GigabitEthernet2 | section Queueing
 R01# show ip cef exact-route 10.12.0.1 10.44.1.1
 ```
 
-**Testes Realizados**  
+**Testes Realizados**
 
 ```iosxe
 R01#ping 10.44.1.1 repeat 20
@@ -1038,7 +1043,7 @@ No EIGRP Named Mode, a filtragem de rotas é executada dentro de `topology base`
 
 Aplique o cenário abaixo na interface `GigabitEthernet0/2` de `R01` (que recebe anúncios de `R03 GigabitEthernet0/1`) para controlar seletivamente as redes `10.44.1.0/24`, `10.44.2.0/24` e `10.44.3.0/24`:
 
-```iosx
+```iosxe
 ! --- Prefix-List bloqueando 10.44.3.0/24 e permitindo 10.44.1.0/24 e 10.44.2.0/24 ---
 R01(config)# ip prefix-list PL_FILTRO_10_44 seq 10 deny 10.44.3.0/24
 R01(config)# ip prefix-list PL_FILTRO_10_44 seq 20 permit 10.44.1.0/24
@@ -1054,13 +1059,13 @@ R01(config-router-af-topology)# exit-af-topology
 R01(config-router-af)# exit-address-family
 ```
 
-Logo que terminaos de aplicar as configurações recebemos o seguinte log no console indicando que as configurações foram alteradas e oEIGPfez o processo de de ressync:
+Logo que terminamos de aplicar as configurações recebemos o seguinte log no console indicando que as configurações foram alteradas e o EIGRP fez o processo de *resync*:
 
 **`*Dec 20 01:41:34.537: %DUAL-5-NBRCHANGE: EIGRP-IPv4 100: Neighbor 10.13.0.2 (GigabitEthernet2) is resync: intf route configuration changed`**
 
 Verifique o comportamento antes e depois do filtro em `R01`:
 
-```iosx
+```iosxe
 ! --- Confirmação de que 10.44.3.0/24 não entra pela Gi0/2 e 10.44.1.0/24–10.44.2.0/24 permanecem ---
 R01# show ip route 10.44.1.0
 R01# show ip route 10.44.2.0
@@ -1068,7 +1073,7 @@ R01# show ip route 10.44.3.0
 R01# show eigrp address-family ipv4 topology | include 10\.44\.
 ```
 
-Agora vaos verificar:
+Agora vamos verificar:
 
 ```iosxe
 R01#show ip route 10.44.1.0
@@ -1200,15 +1205,15 @@ Como todas as configurações (`delay`, `offset-list`, `variance` e `distribute-
   - `eigrp.opcode == 1` — Isola mensagens EIGRP *Update* trocadas durante o *resync* ou na propagação das rotas.
   - `ip.addr == 10.44.3.0 || eigrp` — Permite conferir a presença dos anúncios das redes `10.44.1.0/24` a `10.44.3.0/24` e validar a supressão de `10.44.3.0/24` na entrada de `R01 Gi2`.
 
-**`R01 Gi1` ↔ `R02 Gi1`**  
-  
+**`R01 Gi1` ↔ `R02 Gi1`**
+
 ![WIRESHARK](./Imagens/03.png)
 
 ![WIRESHARK](./Imagens/04.png)
 
 ![WIRESHARK](./Imagens/05.png)
-  
-***`R01 Gi2` ↔ `R03 Gi1`**
+
+**`R01 Gi2` ↔ `R03 Gi1`**
 
 ![WIRESHARK](./Imagens/06.png)
 
