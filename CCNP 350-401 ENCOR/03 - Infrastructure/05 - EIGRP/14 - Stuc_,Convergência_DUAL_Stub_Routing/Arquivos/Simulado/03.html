@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Simulado de EIGRP - Diagnóstico na CLI (topology active, summary, logs e debug eigrp fsm) vs. Wireshark</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-50 flex items-center justify-center min-h-screen p-6">
+
+  <div class="w-full max-w-2xl bg-white shadow-lg rounded-xl p-6">
+    <div id="start-screen" class="text-center">
+      <h1 class="text-2xl font-bold mb-4">Simulado de EIGRP - Diagnóstico na CLI (topology active, summary, logs e debug eigrp fsm) vs. Wireshark</h1>
+      <p class="mb-6 text-slate-600">Este simulado contém 10 questões sobre EIGRP - Diagnóstico na CLI (topology active, summary, logs e debug eigrp fsm) vs. Wireshark. Você terá 10 minutos para concluir.</p>
+      <div class="max-w-sm mx-auto mb-4">
+  <label for="user-name" class="block text-left text-sm font-medium text-slate-700 mb-1">Seu nome</label>
+  <input id="user-name" type="text" placeholder="Digite seu nome" class="w-full px-3 py-2 rounded-lg border" />
+</div>
+<button onclick="startQuiz()" class="px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700">Iniciar</button>
+    </div>
+
+    <div id="quiz-screen" class="hidden">
+      <div class="flex justify-between items-center mb-4">
+        <span id="timer" class="font-semibold text-slate-700">Tempo: 10:00</span>
+        <span id="question-number" class="font-semibold text-slate-700">1</span>
+      </div>
+
+      <div class="w-full bg-slate-200 rounded-full h-3 mb-6">
+        <div id="progress-bar" class="bg-blue-600 h-3 rounded-full transition-all duration-500" style="width: 0%"></div>
+      </div>
+
+      <h2 id="question-text" class="text-lg font-semibold mb-4"></h2>
+      <div id="options" class="space-y-3"></div>
+      <button id="next-btn" onclick="nextQuestion()" disabled class="mt-6 px-5 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700">Próxima Questão</button>
+    </div>
+
+    <div id="result-screen" class="hidden text-center">
+      <h2 class="text-2xl font-bold mb-4">Resultado</h2>
+      <p id="score" class="mb-4 text-lg"></p>
+      <div id="review" class="text-left space-y-4"></div>
+      <button onclick="location.reload()" class="mt-6 px-6 py-3 bg-green-600 text-white rounded-lg hover:bg-green-700">Refazer Simulado</button>
+    </div>
+  </div>
+
+  <script>
+    const quizData = [
+  {
+    "question": "Qual comando da CLI do EIGRP Named Mode exibe apenas os prefixos que estão atualmente fora do estado Passive em uma família de endereços específica?",
+    "options": [
+      "show eigrp address-family <ipv4|ipv6> topology active",
+      "show eigrp address-family <ipv4|ipv6> topology summary",
+      "show eigrp address-family <ipv4|ipv6> neighbors detail",
+      "show ip eigrp interfaces"
+    ],
+    "answer": "show eigrp address-family <ipv4|ipv6> topology active",
+    "explanation": "A saída topology active filtra e lista apenas os destinos em estado Active na tabela de topologia da address-family selecionada."
+  },
+  {
+    "question": "O que significa encontrar a saída de 'show eigrp address-family <ipv4|ipv6> topology active' completamente vazia após uma alteração de rota?",
+    "options": [
+      "Não há rotas presas em Active no momento da coleta, indicando ausência de consultas abertas em andamento.",
+      "O processo EIGRP foi desabilitado em todas as interfaces do roteador.",
+      "Todos os vizinhos foram resetados por expiração do Active Timer.",
+      "O roteador não possui nenhuma rota aprendida na RIB."
+    ],
+    "answer": "Não há rotas presas em Active no momento da coleta, indicando ausência de consultas abertas em andamento.",
+    "explanation": "Quando não existem entradas em Active, a tabela active fica vazia, o que é compatível com convergência concluída ou ausência de SIA ativo."
+  },
+  {
+    "question": "Quais informações essenciais de saúde da FSM são verificadas em 'show eigrp address-family <ipv4|ipv6> topology summary'?",
+    "options": [
+      "Quantidade de pending replies, contagem de rotas/dummies e interfaces listadas como Quiescent.",
+      "Chaves HMAC-SHA-256, MTU negociado e timers de Hello/Hold.",
+      "Endereços MAC dos vizinhos e estatísticas de CRC da camada física.",
+      "Valor de variance, rib-scale e tabela CEF."
+    ],
+    "answer": "Quantidade de pending replies, contagem de rotas/dummies e interfaces listadas como Quiescent.",
+    "explanation": "O topology summary resume o estado da tabela de topologia, destacando pending replies e quais interfaces estão Quiescent (sem consultas pendentes)."
+  },
+  {
+    "question": "Por que registros de '%DUAL-5-NBRCHANGE ... resync: intf route configuration changed' no 'show logging' não devem ser confundidos com SIA?",
+    "options": [
+      "Porque indicam ressincronização esperada após mudança de política/rota, sem comprovar travamento de Reply ou expiração do Active Timer.",
+      "Porque o resync ocorre apenas quando o roteador perde a conectividade IPv6 de forma permanente.",
+      "Porque o comando show logging não registra eventos de SIA no EIGRP Named Mode.",
+      "Porque todo resync força o envio de SIA-Query (Opcode 10) para todos os vizinhos."
+    ],
+    "answer": "Porque indicam ressincronização esperada após mudança de política/rota, sem comprovar travamento de Reply ou expiração do Active Timer.",
+    "explanation": "Mensagens de resync refletem ajustes de configuração/filtragem; o diagnóstico de SIA exige correlação com pendências em Active, timers e eventos de falha."
+  },
+  {
+    "question": "Qual é a principal vantagem de correlacionar 'debug eigrp fsm' com uma captura no Wireshark durante um incidente de convergência?",
+    "options": [
+      "Cruzar a decisão interna da máquina DUAL (entrada em Active, reply-status, flush) com os pacotes reais no fio (Query, Reply, SIA-Query, SIA-Reply).",
+      "Substituir a necessidade de verificar a tabela de roteamento e o estado das interfaces.",
+      "Aumentar automaticamente o Active Timer para evitar resets de adjacência.",
+      "Converter métricas clássicas de 32 bits em wide metrics de 64 bits na captura."
+    ],
+    "answer": "Cruzar a decisão interna da máquina DUAL (entrada em Active, reply-status, flush) com os pacotes reais no fio (Query, Reply, SIA-Query, SIA-Reply).",
+    "explanation": "A CLI mostra o raciocínio local do DUAL e o Wireshark confirma se os pacotes saíram, chegaram ou foram bloqueados/perdidos no enlace."
+  },
+  {
+    "question": "No 'debug eigrp fsm', o que indicam as linhas 'Clearing handle ... count now 0', 'Freeing reply status table' e 'Flushing dest'?",
+    "options": [
+      "Que todas as respostas esperadas foram processadas, a estrutura de controle foi liberada e o destino sem rotas foi removido.",
+      "Que o roteador entrou em SIA permanente e derrubou o processo EIGRP.",
+      "Que a interface mudou de Quiescent para Active por falha de autenticação.",
+      "Que o vizinho stub começou a aceitar Queries de trânsito."
+    ],
+    "answer": "Que todas as respostas esperadas foram processadas, a estrutura de controle foi liberada e o destino sem rotas foi removido.",
+    "explanation": "Essas mensagens mostram o encerramento limpo do ciclo DUAL após o recebimento dos Replies, sem retenção de estado pendente."
+  },
+  {
+    "question": "Qual filtro de captura/exibição no Wireshark é mais indicado para isolar consultas, respostas e sondagens SIA do EIGRP?",
+    "options": [
+      "eigrp && (eigrp.opcode == 3 || eigrp.opcode == 4 || eigrp.opcode == 10 || eigrp.opcode == 11)",
+      "eigrp && eigrp.opcode == 5",
+      "eigrp.ip.version == 6 && eigrp.ack == 0",
+      "ip.proto == 89"
+    ],
+    "answer": "eigrp && (eigrp.opcode == 3 || eigrp.opcode == 4 || eigrp.opcode == 10 || eigrp.opcode == 11)",
+    "explanation": "O filtro restringe a análise aos opcodes 3 (Query), 4 (Reply), 10 (SIA-Query) e 11 (SIA-Reply), reduzindo o ruído de Hellos e ACKs."
+  },
+  {
+    "question": "Qual limitação prática o 'debug eigrp fsm' apresenta em comparação ao Wireshark em redes em produção ou laboratórios com alto churn?",
+    "options": [
+      "Alto impacto de CPU e volume de saída no console/buffer, exigindo janelas curtas e encerramento com 'undebug all'.",
+      "Incapacidade de exibir informações para a família IPv6 no EIGRP Named Mode.",
+      "Impossibilidade de identificar transições de estado da máquina DUAL.",
+      "Necessidade de reiniciar a interface física para gerar qualquer linha de debug."
+    ],
+    "answer": "Alto impacto de CPU e volume de saída no console/buffer, exigindo janelas curtas e encerramento com 'undebug all'.",
+    "explanation": "Debugs de FSM são verbosos e custosos para o plano de controle; o Wireshark observa o tráfego no enlace sem sobrecarregar a CPU do roteador."
+  },
+  {
+    "question": "Em uma investigação de Dual-Stack, por que você deve inspecionar separadamente as saídas de 'topology active' e 'topology summary' para IPv4 e IPv6?",
+    "options": [
+      "Porque o EIGRP Named Mode mantém tabelas de topologia e contadores de pendências independentes por address-family.",
+      "Porque o comando IPv4 exibe automaticamente os contadores de IPv6 apenas quando há SIA.",
+      "Porque o IPv6 não registra interfaces Quiescent no topology summary.",
+      "Porque apenas o IPv4 possui tabela de reply-status no algoritmo DUAL."
+    ],
+    "answer": "Porque o EIGRP Named Mode mantém tabelas de topologia e contadores de pendências independentes por address-family.",
+    "explanation": "Cada address-family possui sua própria instância lógica, então uma falha ou bloqueio pode deixar apenas um dos planos com pendências."
+  },
+  {
+    "question": "Qual evidência na CLI ajuda a confirmar se um vizinho remoto declarou suporte a Stub Routing antes de investigar um problema de propagação de Query?",
+    "options": [
+      "show eigrp address-family <ipv4|ipv6> neighbors detail",
+      "show ip route eigrp",
+      "show running-config | include router",
+      "show interfaces description"
+    ],
+    "answer": "show eigrp address-family <ipv4|ipv6> neighbors detail",
+    "explanation": "A visualização detalhada dos vizinhos expõe as capacidades e flags negociadas nos Hellos, incluindo a condição de vizinho stub."
+  }
+
+      // 👉 Adicione mais questões aqui
+    ];
+
+    // Randomiza ordem das questões
+    quizData.sort(() => Math.random() - 0.5);
+
+    let currentQuestionIndex = 0;
+    let score = 0;
+    let timer;
+    const totalTime = 10 * 60;
+    
+    // Armazena as respostas do usuário para revisão
+    let userAnswers = [];
+
+    const startScreen = document.getElementById("start-screen");
+    const quizScreen = document.getElementById("quiz-screen");
+    const resultScreen = document.getElementById("result-screen");
+    const questionTextEl = document.getElementById("question-text");
+    const optionsContainer = document.getElementById("options");
+    const nextBtn = document.getElementById("next-btn");
+    const scoreEl = document.getElementById("score");
+    const questionNumberEl = document.getElementById("question-number");
+    const timerEl = document.getElementById("timer");
+    const reviewEl = document.getElementById("review");
+
+const SIMULADO_ID = "teste01";
+const SIMULADO_TITULO = document.title || "Simulado";
+let startTime = null;
+let currentUserName = "";
+
+// Helpers para salvar resultados no LocalStorage
+function formatSeconds(s) {
+  const m = Math.floor(s / 60);
+  const r = s % 60;
+  return `${String(m).padStart(2, "0")}:${String(r).padStart(2, "0")}`;
+}
+function saveResult(record) {
+  try {
+    const raw = localStorage.getItem("simulados");
+    const arr = raw ? JSON.parse(raw) : [];
+    arr.push(record);
+    localStorage.setItem("simulados", JSON.stringify(arr));
+  } catch (e) { console.warn("Falha ao salvar resultado:", e); }
+}
+
+
+    function startQuiz() {
+  const nameInput = document.getElementById("user-name");
+  const nameVal = (nameInput?.value || "").trim();
+  if (!nameVal) { alert("Por favor, informe seu nome antes de iniciar."); return; }
+  currentUserName = nameVal;
+  startTime = Date.now();
+      startScreen.classList.add("hidden");
+      quizScreen.classList.remove("hidden");
+      showQuestion();
+      startTimer();
+    }
+
+    function startTimer() {
+      let timeLeft = totalTime;
+      timer = setInterval(() => {
+        const minutes = Math.floor(timeLeft / 60);
+        const seconds = timeLeft % 60;
+        timerEl.textContent = `Tempo: ${minutes}:${seconds < 10 ? "0" : ""}${seconds}`;
+        if (timeLeft-- <= 0) {
+          clearInterval(timer);
+          showResults();
+        }
+      }, 1000);
+    }
+
+    function updateProgressBar() {
+      const progress = ((currentQuestionIndex + 1) / quizData.length) * 100;
+      document.getElementById('progress-bar').style.width = `${progress}%`;
+    }
+
+    function showQuestion() {
+      const q = quizData[currentQuestionIndex];
+      questionNumberEl.textContent = `${currentQuestionIndex+1}/${quizData.length}`;
+      questionTextEl.textContent = q.question;
+      optionsContainer.innerHTML = '';
+
+      const shuffled = [...q.options].sort(() => Math.random() - 0.5);
+      shuffled.forEach(opt => {
+        const b = document.createElement("button");
+        b.textContent = opt;
+        b.classList.add("quiz-option","w-full","text-left","p-4","border-2","rounded-lg","transition-colors","duration-200","hover:bg-blue-100","hover:border-blue-400");
+        b.onclick = () => selectOption(b, opt);
+        optionsContainer.appendChild(b);
+      });
+
+      nextBtn.textContent = currentQuestionIndex === quizData.length - 1 ? "Ver Resultados" : "Próxima Questão";
+      nextBtn.disabled = true;
+
+      updateProgressBar();
+    }
+
+    function selectOption(button, selected) {
+      const q = quizData[currentQuestionIndex];
+      const buttons = document.querySelectorAll(".quiz-option");
+
+      buttons.forEach(b => b.disabled = true);
+
+      // Armazena a resposta do usuário para a revisão
+      userAnswers[currentQuestionIndex] = selected;
+
+      if (selected === q.answer) {
+        button.classList.add("bg-green-200","border-green-600");
+        score++;
+      } else {
+        button.classList.add("bg-red-200","border-red-600");
+        buttons.forEach(b => {
+          if (b.textContent === q.answer) b.classList.add("bg-green-200","border-green-600");
+        });
+      }
+
+      nextBtn.disabled = false;
+    }
+
+    function nextQuestion() {
+      currentQuestionIndex++;
+      if (currentQuestionIndex < quizData.length) {
+        showQuestion();
+      } else {
+        showResults();
+      }
+    }
+
+    function showResults() {
+  const endTime = Date.now();
+  const timeSpentSeconds = startTime ? Math.round((endTime - startTime) / 1000) : 0;
+  const resultRecord = {
+    id: String(Date.now()),
+    simuladoId: SIMULADO_ID,
+    simuladoTitle: SIMULADO_TITULO,
+    name: currentUserName,
+    score: score,
+    total: quizData.length,
+    percent: quizData.length ? (score / quizData.length) * 100 : 0,
+    timeSeconds: timeSpentSeconds,
+    timeFormatted: formatSeconds(timeSpentSeconds),
+    date: new Date().toISOString()
+  };
+  saveResult(resultRecord);
+      clearInterval(timer);
+      quizScreen.classList.add("hidden");
+      resultScreen.classList.remove("hidden");
+
+      const pct = quizData.length ? Math.round((score/quizData.length)*100) : 0;
+scoreEl.textContent = `Você acertou ${score} de ${quizData.length} questões (${pct}%). Tempo: ${formatSeconds(timeSpentSeconds)}.`;
+
+      reviewEl.innerHTML = quizData.map((q, i) => {
+        const isCorrect = userAnswers[i] === q.answer;
+        const resultClass = isCorrect ? "bg-green-100 border-green-600" : "bg-red-100 border-red-600";
+        return `
+          <div class="p-4 border rounded-lg ${resultClass}">
+            <p class="font-semibold">Q${i+1}: ${q.question}</p>
+            <p class="text-sm">Sua resposta: <span class="font-semibold">${userAnswers[i] || 'Não respondida'}</span></p>
+            <p class="text-sm">Resposta correta: <span class="font-semibold">${q.answer}</span></p>
+            <p class="text-slate-600 text-sm mt-1">${q.explanation}</p>
+          </div>
+        `;
+      }).join('');
+    }
+  </script>
+</body>
+</html>

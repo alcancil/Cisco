@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Simulado de EIGRP - EIGRP Stub Routing no Named Mode (connected, summary, receive-only, static, redistributed)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-50 flex items-center justify-center min-h-screen p-6">
+
+  <div class="w-full max-w-2xl bg-white shadow-lg rounded-xl p-6">
+    <div id="start-screen" class="text-center">
+      <h1 class="text-2xl font-bold mb-4">Simulado de EIGRP - EIGRP Stub Routing no Named Mode (connected, summary, receive-only, static, redistributed)</h1>
+      <p class="mb-6 text-slate-600">Este simulado contém 10 questões sobre  EIGRP - EIGRP Stub Routing no Named Mode (connected, summary, receive-only, static, redistributed). Você terá 10 minutos para concluir.</p>
+      <div class="max-w-sm mx-auto mb-4">
+  <label for="user-name" class="block text-left text-sm font-medium text-slate-700 mb-1">Seu nome</label>
+  <input id="user-name" type="text" placeholder="Digite seu nome" class="w-full px-3 py-2 rounded-lg border" />
+</div>
+<button onclick="startQuiz()" class="px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700">Iniciar</button>
+    </div>
+
+    <div id="quiz-screen" class="hidden">
+      <div class="flex justify-between items-center mb-4">
+        <span id="timer" class="font-semibold text-slate-700">Tempo: 10:00</span>
+        <span id="question-number" class="font-semibold text-slate-700">1</span>
+      </div>
+
+      <div class="w-full bg-slate-200 rounded-full h-3 mb-6">
+        <div id="progress-bar" class="bg-blue-600 h-3 rounded-full transition-all duration-500" style="width: 0%"></div>
+      </div>
+
+      <h2 id="question-text" class="text-lg font-semibold mb-4"></h2>
+      <div id="options" class="space-y-3"></div>
+      <button id="next-btn" onclick="nextQuestion()" disabled class="mt-6 px-5 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700">Próxima Questão</button>
+    </div>
+
+    <div id="result-screen" class="hidden text-center">
+      <h2 class="text-2xl font-bold mb-4">Resultado</h2>
+      <p id="score" class="mb-4 text-lg"></p>
+      <div id="review" class="text-left space-y-4"></div>
+      <button onclick="location.reload()" class="mt-6 px-6 py-3 bg-green-600 text-white rounded-lg hover:bg-green-700">Refazer Simulado</button>
+    </div>
+  </div>
+
+  <script>
+    const quizData = [
+  {
+    "question": "No EIGRP Named Mode, quais opções de stub ficam ativas por padrão quando você habilita stub sem especificar argumentos adicionais?",
+    "options": [
+      "connected e summary.",
+      "receive-only e static.",
+      "redistributed e leak-map.",
+      "connected, static e redistributed."
+    ],
+    "answer": "connected e summary.",
+    "explanation": "Por padrão, o EIGRP Stub anuncia rotas connected (dentro do escopo EIGRP) e rotas de summary, atendendo cenários de spoke simples sem trânsito."
+  },
+  {
+    "question": "Qual é o efeito de configurar um roteador de borda com EIGRP stub receive-only dentro de uma address-family no Named Mode?",
+    "options": [
+      "O roteador não anuncia nenhum prefixo aos vizinhos e apenas recebe rotas.",
+      "O roteador passa a aceitar Queries de trânsito e redistribui rotas estáticas.",
+      "O roteador anuncia apenas rotas summary e bloqueia pacotes Hello.",
+      "O roteador habilita o balanceamento UCMP automático com variance 2."
+    ],
+    "answer": "O roteador não anuncia nenhum prefixo aos vizinhos e apenas recebe rotas.",
+    "explanation": "O modo receive-only suprime todos os anúncios de saída do roteador stub, garantindo que ele não seja utilizado como ponto de trânsito."
+  },
+  {
+    "question": "Em que cenário a palavra-chave 'static' no comando de EIGRP stub se torna necessária?",
+    "options": [
+      "Quando o roteador stub precisa anunciar rotas estáticas redistribuídas para o core ou agregação.",
+      "Quando o roteador precisa substituir o Active Timer de 3 minutos por um valor fixo.",
+      "Quando o enlace usa endereçamento link-local IPv6 em vez de IPv4.",
+      "Quando se deseja desabilitar a autenticação HMAC-SHA-256 nos pacotes Hello."
+    ],
+    "answer": "Quando o roteador stub precisa anunciar rotas estáticas redistribuídas para o core ou agregação.",
+    "explanation": "A opção static libera o anúncio de rotas estáticas redistribuídas no escopo stub, que não seriam propagadas por um spoke puramente receive-only."
+  },
+  {
+    "question": "Qual risco operacional surge ao combinar 'eigrp stub redistributed' em um roteador de borda sem controle de políticas?",
+    "options": [
+      "O roteador pode vazar prefixos externos aprendidos de outros protocolos para o domínio EIGRP, aumentando o tamanho da tabela e o churn.",
+      "A adjacência EIGRP é impedida de subir em interfaces IPv6 Dual-Stack.",
+      "O roteador passa a responder a SIA-Query com Opcode 3.",
+      "A métrica composta volta obrigatoriamente para a fórmula clássica de 32 bits."
+    ],
+    "answer": "O roteador pode vazar prefixos externos aprendidos de outros protocolos para o domínio EIGRP, aumentando o tamanho da tabela e o churn.",
+    "explanation": "A opção redistributed permite anunciar rotas redistribuídas; sem filtros ou sumarização adequados, ela pode expandir o escopo de rotas do core."
+  },
+  {
+    "question": "Como o roteador stub informa aos vizinhos diretos que ele não deve ser consultado durante a convergência DUAL?",
+    "options": [
+      "Por meio de stub flags enviadas nos pacotes Hello (Opcode 5).",
+      "Enviando pacotes SIA-Reply (Opcode 11) a cada intervalo de Hold.",
+      "Alterando a Administrative Distance interna de 90 para 170.",
+      "Bloqueando o multicast 224.0.0.10 na interface de saída."
+    ],
+    "answer": "Por meio de stub flags enviadas nos pacotes Hello (Opcode 5).",
+    "explanation": "A capacidade stub é negociada nos Hellos; ao reconhecer as flags, os vizinhos evitam enviar Queries para o roteador stub."
+  },
+  {
+    "question": "No EIGRP Named Mode, onde o comportamento de stub é estruturado em relação às famílias de endereços Dual-Stack?",
+    "options": [
+      "Sob o contexto do processo/VR e da respectiva address-family (IPv4/IPv6), mantendo o controle alinhado a cada plano.",
+      "Apenas em ACLs aplicadas diretamente na interface física de camada 2.",
+      "Exclusivamente em um número de área stub global compartilhado com o OSPF.",
+      "Em um route-map aplicado apenas na tabela CEF."
+    ],
+    "answer": "Sob o contexto do processo/VR e da respectiva address-family (IPv4/IPv6), mantendo o controle alinhado a cada plano.",
+    "explanation": "No Named Mode, a configuração e a validação de stub acompanham a estrutura hierárquica do VR e das address-families IPv4/IPv6."
+  },
+  {
+    "question": "Qual comando permite verificar na CLI se um vizinho remoto foi reconhecido como stub após a troca de Hellos?",
+    "options": [
+      "show eigrp address-family <ipv4|ipv6> neighbors detail",
+      "show ip cef summary",
+      "show interfaces gigabitEthernet status",
+      "show running-config | section banner"
+    ],
+    "answer": "show eigrp address-family <ipv4|ipv6> neighbors detail",
+    "explanation": "A saída detalhada de vizinhos exibe as capacidades e flags anunciadas pelo peer, confirmando o papel de stub."
+  },
+  {
+    "question": "Se um roteador stub precisa anunciar 'connected' e 'summary', mas também 'static', qual é a consequência de usar apenas 'eigrp stub static'?",
+    "options": [
+      "Ele substitui o conjunto padrão e deixa de anunciar connected e summary, salvo se forem explicitamente incluídos.",
+      "Ele mantém connected e summary automaticamente e adiciona static sem alterar o comportamento anterior.",
+      "Ele transforma o roteador em um route reflector do domínio EIGRP.",
+      "Ele desativa a supressão de Queries nos vizinhos de agregação."
+    ],
+    "answer": "Ele substitui o conjunto padrão e deixa de anunciar connected e summary, salvo se forem explicitamente incluídos.",
+    "explanation": "Especificar palavras-chave explícitas de stub define exatamente quais categorias serão anunciadas; omitir connected ou summary impede o anúncio daquelas rotas."
+  },
+  {
+    "question": "Por que o EIGRP Stub Routing não elimina sozinho todos os cenários de SIA em uma rede de médio ou grande porte?",
+    "options": [
+      "Porque Queries ainda podem circular entre roteadores não-stub (core/distribuição) se não houver sumarização ou caminhos alternativos adequados.",
+      "Porque o Stub Routing desabilita o algoritmo DUAL em todos os roteadores da AS.",
+      "Porque pacotes Reply (Opcode 4) são descartados em enlaces com stub.",
+      "Porque o Active Timer deixa de existir quando há ao menos um roteador stub."
+    ],
+    "answer": "Porque Queries ainda podem circular entre roteadores não-stub (core/distribuição) se não houver sumarização ou caminhos alternativos adequados.",
+    "explanation": "O stub protege as bordas (spokes), mas o núcleo não-stub ainda participa da difusão de Queries; sumarização e bom projeto de topologia continuam essenciais."
+  },
+  {
+    "question": "Qual afirmação resume corretamente a relação entre 'summary' e 'leak-map' em um design com EIGRP Stub?",
+    "options": [
+      "A sumarização reduz o volume de rotas anunciadas, enquanto o leak-map permite exceções pontuais de prefixos sem perder o escopo stub.",
+      "O leak-map desativa a sumarização em toda a AS e força o envio de Queries para os spokes.",
+      "A sumarização só funciona em modo receive-only e exige redistribuição BGP.",
+      "Ambos servem exclusivamente para alterar o valor de rib-scale na RIB."
+    ],
+    "answer": "A sumarização reduz o volume de rotas anunciadas, enquanto o leak-map permite exceções pontuais de prefixos sem perder o escopo stub.",
+    "explanation": "Combinar sumarização e leak-map mantém a contenção do domínio de roteamento e de Queries, permitindo vazar apenas os prefixos necessários."
+  }
+    
+
+      // 👉 Adicione mais questões aqui
+    ];
+
+    // Randomiza ordem das questões
+    quizData.sort(() => Math.random() - 0.5);
+
+    let currentQuestionIndex = 0;
+    let score = 0;
+    let timer;
+    const totalTime = 10 * 60;
+    
+    // Armazena as respostas do usuário para revisão
+    let userAnswers = [];
+
+    const startScreen = document.getElementById("start-screen");
+    const quizScreen = document.getElementById("quiz-screen");
+    const resultScreen = document.getElementById("result-screen");
+    const questionTextEl = document.getElementById("question-text");
+    const optionsContainer = document.getElementById("options");
+    const nextBtn = document.getElementById("next-btn");
+    const scoreEl = document.getElementById("score");
+    const questionNumberEl = document.getElementById("question-number");
+    const timerEl = document.getElementById("timer");
+    const reviewEl = document.getElementById("review");
+
+const SIMULADO_ID = "teste01";
+const SIMULADO_TITULO = document.title || "Simulado";
+let startTime = null;
+let currentUserName = "";
+
+// Helpers para salvar resultados no LocalStorage
+function formatSeconds(s) {
+  const m = Math.floor(s / 60);
+  const r = s % 60;
+  return `${String(m).padStart(2, "0")}:${String(r).padStart(2, "0")}`;
+}
+function saveResult(record) {
+  try {
+    const raw = localStorage.getItem("simulados");
+    const arr = raw ? JSON.parse(raw) : [];
+    arr.push(record);
+    localStorage.setItem("simulados", JSON.stringify(arr));
+  } catch (e) { console.warn("Falha ao salvar resultado:", e); }
+}
+
+
+    function startQuiz() {
+  const nameInput = document.getElementById("user-name");
+  const nameVal = (nameInput?.value || "").trim();
+  if (!nameVal) { alert("Por favor, informe seu nome antes de iniciar."); return; }
+  currentUserName = nameVal;
+  startTime = Date.now();
+      startScreen.classList.add("hidden");
+      quizScreen.classList.remove("hidden");
+      showQuestion();
+      startTimer();
+    }
+
+    function startTimer() {
+      let timeLeft = totalTime;
+      timer = setInterval(() => {
+        const minutes = Math.floor(timeLeft / 60);
+        const seconds = timeLeft % 60;
+        timerEl.textContent = `Tempo: ${minutes}:${seconds < 10 ? "0" : ""}${seconds}`;
+        if (timeLeft-- <= 0) {
+          clearInterval(timer);
+          showResults();
+        }
+      }, 1000);
+    }
+
+    function updateProgressBar() {
+      const progress = ((currentQuestionIndex + 1) / quizData.length) * 100;
+      document.getElementById('progress-bar').style.width = `${progress}%`;
+    }
+
+    function showQuestion() {
+      const q = quizData[currentQuestionIndex];
+      questionNumberEl.textContent = `${currentQuestionIndex+1}/${quizData.length}`;
+      questionTextEl.textContent = q.question;
+      optionsContainer.innerHTML = '';
+
+      const shuffled = [...q.options].sort(() => Math.random() - 0.5);
+      shuffled.forEach(opt => {
+        const b = document.createElement("button");
+        b.textContent = opt;
+        b.classList.add("quiz-option","w-full","text-left","p-4","border-2","rounded-lg","transition-colors","duration-200","hover:bg-blue-100","hover:border-blue-400");
+        b.onclick = () => selectOption(b, opt);
+        optionsContainer.appendChild(b);
+      });
+
+      nextBtn.textContent = currentQuestionIndex === quizData.length - 1 ? "Ver Resultados" : "Próxima Questão";
+      nextBtn.disabled = true;
+
+      updateProgressBar();
+    }
+
+    function selectOption(button, selected) {
+      const q = quizData[currentQuestionIndex];
+      const buttons = document.querySelectorAll(".quiz-option");
+
+      buttons.forEach(b => b.disabled = true);
+
+      // Armazena a resposta do usuário para a revisão
+      userAnswers[currentQuestionIndex] = selected;
+
+      if (selected === q.answer) {
+        button.classList.add("bg-green-200","border-green-600");
+        score++;
+      } else {
+        button.classList.add("bg-red-200","border-red-600");
+        buttons.forEach(b => {
+          if (b.textContent === q.answer) b.classList.add("bg-green-200","border-green-600");
+        });
+      }
+
+      nextBtn.disabled = false;
+    }
+
+    function nextQuestion() {
+      currentQuestionIndex++;
+      if (currentQuestionIndex < quizData.length) {
+        showQuestion();
+      } else {
+        showResults();
+      }
+    }
+
+    function showResults() {
+  const endTime = Date.now();
+  const timeSpentSeconds = startTime ? Math.round((endTime - startTime) / 1000) : 0;
+  const resultRecord = {
+    id: String(Date.now()),
+    simuladoId: SIMULADO_ID,
+    simuladoTitle: SIMULADO_TITULO,
+    name: currentUserName,
+    score: score,
+    total: quizData.length,
+    percent: quizData.length ? (score / quizData.length) * 100 : 0,
+    timeSeconds: timeSpentSeconds,
+    timeFormatted: formatSeconds(timeSpentSeconds),
+    date: new Date().toISOString()
+  };
+  saveResult(resultRecord);
+      clearInterval(timer);
+      quizScreen.classList.add("hidden");
+      resultScreen.classList.remove("hidden");
+
+      const pct = quizData.length ? Math.round((score/quizData.length)*100) : 0;
+scoreEl.textContent = `Você acertou ${score} de ${quizData.length} questões (${pct}%). Tempo: ${formatSeconds(timeSpentSeconds)}.`;
+
+      reviewEl.innerHTML = quizData.map((q, i) => {
+        const isCorrect = userAnswers[i] === q.answer;
+        const resultClass = isCorrect ? "bg-green-100 border-green-600" : "bg-red-100 border-red-600";
+        return `
+          <div class="p-4 border rounded-lg ${resultClass}">
+            <p class="font-semibold">Q${i+1}: ${q.question}</p>
+            <p class="text-sm">Sua resposta: <span class="font-semibold">${userAnswers[i] || 'Não respondida'}</span></p>
+            <p class="text-sm">Resposta correta: <span class="font-semibold">${q.answer}</span></p>
+            <p class="text-slate-600 text-sm mt-1">${q.explanation}</p>
+          </div>
+        `;
+      }).join('');
+    }
+  </script>
+</body>
+</html>

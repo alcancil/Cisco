@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Simulado de EIGRP - Convergência DUAL, Estados Passive/Active e Origem de Query (Opcode 3)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-50 flex items-center justify-center min-h-screen p-6">
+
+  <div class="w-full max-w-2xl bg-white shadow-lg rounded-xl p-6">
+    <div id="start-screen" class="text-center">
+      <h1 class="text-2xl font-bold mb-4">Simulado de Simulado de EIGRP - Convergência DUAL, Estados Passive/Active e Origem de Query (Opcode 3)</h1>
+      <p class="mb-6 text-slate-600">Este simulado contém 10 questões sobre EIGRP - Convergência DUAL, Estados Passive/Active e Origem de Query (Opcode 3). Você terá 10 minutos para concluir.</p>
+      <div class="max-w-sm mx-auto mb-4">
+  <label for="user-name" class="block text-left text-sm font-medium text-slate-700 mb-1">Seu nome</label>
+  <input id="user-name" type="text" placeholder="Digite seu nome" class="w-full px-3 py-2 rounded-lg border" />
+</div>
+<button onclick="startQuiz()" class="px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700">Iniciar</button>
+    </div>
+
+    <div id="quiz-screen" class="hidden">
+      <div class="flex justify-between items-center mb-4">
+        <span id="timer" class="font-semibold text-slate-700">Tempo: 10:00</span>
+        <span id="question-number" class="font-semibold text-slate-700">1</span>
+      </div>
+
+      <div class="w-full bg-slate-200 rounded-full h-3 mb-6">
+        <div id="progress-bar" class="bg-blue-600 h-3 rounded-full transition-all duration-500" style="width: 0%"></div>
+      </div>
+
+      <h2 id="question-text" class="text-lg font-semibold mb-4"></h2>
+      <div id="options" class="space-y-3"></div>
+      <button id="next-btn" onclick="nextQuestion()" disabled class="mt-6 px-5 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700">Próxima Questão</button>
+    </div>
+
+    <div id="result-screen" class="hidden text-center">
+      <h2 class="text-2xl font-bold mb-4">Resultado</h2>
+      <p id="score" class="mb-4 text-lg"></p>
+      <div id="review" class="text-left space-y-4"></div>
+      <button onclick="location.reload()" class="mt-6 px-6 py-3 bg-green-600 text-white rounded-lg hover:bg-green-700">Refazer Simulado</button>
+    </div>
+  </div>
+
+  <script>
+    const quizData = [
+{
+    "question": "No algoritmo DUAL do EIGRP, o que acontece quando um roteador perde o Successor de um prefixo e não possui um Feasible Successor?",
+    "options": [
+      "A rota sai do estado Passive, entra em Active e dispara pacotes Query (Opcode 3) para os vizinhos.",
+      "A rota é promovida instantaneamente para um caminho secundário sem enviar pacotes na rede.",
+      "O roteador derruba imediatamente todas as adjacências EIGRP para recalcular a topologia.",
+      "A rota permanece em estado Passive e envia apenas pacotes Hello (Opcode 5) aos vizinhos."
+    ],
+    "answer": "A rota sai do estado Passive, entra em Active e dispara pacotes Query (Opcode 3) para os vizinhos.",
+    "explanation": "Quando perde o Successor e não existe um Feasible Successor (RD < FD), a rota deixa o estado Passive, entra em Active e envia Query (Opcode 3) aos vizinhos em busca de um caminho alternativo livre de loop."
+  },
+  {
+    "question": "Em relação ao Stuck-in-Active (SIA) no EIGRP, qual afirmação descreve corretamente sua natureza?",
+    "options": [
+      "É um estado de convergência em que um prefixo permanece em Active porque uma ou mais Queries não recebem Reply dentro da janela esperada.",
+      "É um opcode específico enviado pelo roteador assim que o link principal cai.",
+      "É um erro exclusivo do modo Classic que nunca ocorre no EIGRP Named Mode.",
+      "É o nome dado a uma rota que já convergiu e está estável na tabela de roteamento."
+    ],
+    "answer": "É um estado de convergência em que um prefixo permanece em Active porque uma ou mais Queries não recebem Reply dentro da janela esperada.",
+    "explanation": "SIA não é um opcode isolado de falha, mas um estado de convergência em que o prefixo fica preso em Active por falta de resposta (Reply) às Queries dentro do tempo esperado."
+  },
+  {
+    "question": "Qual é a função dos pacotes SIA-Query (Opcode 10) e SIA-Reply (Opcode 11) durante o Active Timer padrão de 3 minutos?",
+    "options": [
+      "Ao atingir metade do tempo, o roteador emite SIA-Query (10) e aguarda SIA-Reply (11) para verificar se o vizinho ainda está ativo antes de um eventual reset da adjacência.",
+      "Eles substituem completamente os pacotes Hello para manter a adjacência ativa em interfaces passivas.",
+      "Servem exclusivamente para anunciar rotas sumarizadas em roteadores de borda stub.",
+      "São enviados para forçar a queda imediata da vizinhança assim que um link falha."
+    ],
+    "answer": "Ao atingir metade do tempo, o roteador emite SIA-Query (10) e aguarda SIA-Reply (11) para verificar se o vizinho ainda está ativo antes de um eventual reset da adjacência.",
+    "explanation": "Com o Active Timer padrão de 3 minutos, ao atingir metade do tempo o roteador pode emitir SIA-Query (10) e aguardar SIA-Reply (11); se não houver resposta, pode derrubar a adjacência para destravar a tabela."
+  },
+  {
+    "question": "O que indica o estado 'Quiescent' em uma interface na saída do comando 'show eigrp address-family <ipv4|ipv6> topology summary'?",
+    "options": [
+      "Ausência de respostas pendentes (consultas abertas) naquela interface no momento da coleta.",
+      "Que a interface está em estado Stuck-in-Active e prestes a ser reiniciada.",
+      "Que a interface foi configurada como receive-only e não aceita rotas.",
+      "Que a autenticação HMAC-SHA-256 falhou nessa interface."
+    ],
+    "answer": "Ausência de respostas pendentes (consultas abertas) naquela interface no momento da coleta.",
+    "explanation": "O estado Quiescent na topology summary indica que a interface não possui respostas pendentes, ou seja, não há consultas abertas no momento."
+  },
+  {
+    "question": "Ao analisar uma captura no Wireshark, o que significa um pacote EIGRP Reply (Opcode 4) com 'Delay: Infinity' e 'Hop Count: 255'?",
+    "options": [
+      "Indica retirada ou inalcançabilidade de rota, e não necessariamente um SIA consumado.",
+      "Comprova imediatamente que ocorreu um reset de adjacência por Stuck-in-Active.",
+      "Significa que a rota foi promovida a Feasible Successor com métrica ótima.",
+      "Indica que o vizinho remoto está configurado com a flag stub receive-only."
+    ],
+    "answer": "Indica retirada ou inalcançabilidade de rota, e não necessariamente um SIA consumado.",
+    "explanation": "Em capturas de pacotes, Delay: Infinity e Hop Count: 255 em um Reply (4) sinalizam retirada/inalcançabilidade do prefixo, não representando por si só um estado SIA."
+  },
+  {
+    "question": "Como o EIGRP Stub Routing se compara às áreas stub do OSPF e qual é o seu principal benefício contra o SIA?",
+    "options": [
+      "O EIGRP não possui áreas stub; o Stub Routing é configurado por processo/VR/address-family e faz com que os vizinhos não enviem Queries para o roteador stub.",
+      "O EIGRP divide a rede em áreas stub usando números de área obrigatórios iguais aos do OSPF.",
+      "O EIGRP Stub Routing apenas altera o Active Timer de 3 minutos para 30 segundos.",
+      "O EIGRP Stub Routing impede o envio de pacotes Hello pelo roteador de borda."
+    ],
+    "answer": "O EIGRP não possui áreas stub; o Stub Routing é configurado por processo/VR/address-family e faz com que os vizinhos não enviem Queries para o roteador stub.",
+    "explanation": "Diferente do OSPF, o EIGRP não tem áreas stub; o Stub Routing anuncia flags nos Hellos fazendo com que os vizinhos suprimam o envio de Queries para aquele roteador de borda."
+  },
+  {
+    "question": "Quais tipos de rotas são anunciados por padrão quando o EIGRP Stub Routing é ativado no Named Mode?",
+    "options": [
+      "Rotas connected (dentro do escopo EIGRP) e rotas de sumarização (summary).",
+      "Nenhum prefixo é anunciado, operando apenas no modo receive-only.",
+      "Apenas rotas estáticas e rotas redistribuídas de outros protocolos.",
+      "Todas as rotas internas e externas aprendidas de qualquer vizinho."
+    ],
+    "answer": "Rotas connected (dentro do escopo EIGRP) e rotas de sumarização (summary).",
+    "explanation": "Por padrão, o EIGRP Stub anuncia rotas connected (dentro do escopo EIGRP) e rotas de summary, sendo a base para spokes simples sem trânsito."
+  },
+  {
+    "question": "Qual opção de EIGRP Stub deve ser utilizada quando se deseja que um roteador de borda (spoke) não anuncie nenhum prefixo ao vizinho, apenas recebendo rotas?",
+    "options": [
+      "receive-only",
+      "connected",
+      "summary",
+      "static"
+    ],
+    "answer": "receive-only",
+    "explanation": "A opção receive-only impede o anúncio de qualquer prefixo pelo roteador stub (ele apenas recebe rotas), evitando totalmente que o spoke seja usado como trânsito."
+  },
+  {
+    "question": "Para que serve a opção 'leak-map' no EIGRP Stub Routing?",
+    "options": [
+      "Permite vazar prefixos específicos que normalmente seriam suprimidos, sem abrir mão do escopo stub.",
+      "Permite que o roteador stub passe a receber Queries (Opcode 3) de todos os vizinhos.",
+      "Desabilita a autenticação nos pacotes Hello apenas para rotas de sumarização.",
+      "Força o roteador a anunciar todas as rotas redistribuídas automaticamente."
+    ],
+    "answer": "Permite vazar prefixos específicos que normalmente seriam suprimidos, sem abrir mão do escopo stub.",
+    "explanation": "O leak-map possibilita exceções cirúrgicas, permitindo vazar prefixos específicos que seriam suprimidos pela configuração stub sem perder os benefícios de contenção de Queries."
+  },
+  {
+    "question": "Qual filtro de exibição do Wireshark isola corretamente os pacotes de consulta, resposta e sondagem SIA no EIGRP?",
+    "options": [
+      "eigrp && (eigrp.opcode == 3 || eigrp.opcode == 4 || eigrp.opcode == 10 || eigrp.opcode == 11)",
+      "eigrp && (eigrp.opcode == 1 || eigrp.opcode == 5)",
+      "eigrp && eigrp.opcode == 12",
+      "eigrp.sia == true"
+    ],
+    "answer": "eigrp && (eigrp.opcode == 3 || eigrp.opcode == 4 || eigrp.opcode == 10 || eigrp.opcode == 11)",
+    "explanation": "O filtro com os opcodes 3 (Query), 4 (Reply), 10 (SIA-Query) e 11 (SIA-Reply) isola exatamente as consultas, respostas e sondagens SIA no Wireshark."
+  }
+
+      // 👉 Adicione mais questões aqui
+    ];
+
+    // Randomiza ordem das questões
+    quizData.sort(() => Math.random() - 0.5);
+
+    let currentQuestionIndex = 0;
+    let score = 0;
+    let timer;
+    const totalTime = 10 * 60;
+    
+    // Armazena as respostas do usuário para revisão
+    let userAnswers = [];
+
+    const startScreen = document.getElementById("start-screen");
+    const quizScreen = document.getElementById("quiz-screen");
+    const resultScreen = document.getElementById("result-screen");
+    const questionTextEl = document.getElementById("question-text");
+    const optionsContainer = document.getElementById("options");
+    const nextBtn = document.getElementById("next-btn");
+    const scoreEl = document.getElementById("score");
+    const questionNumberEl = document.getElementById("question-number");
+    const timerEl = document.getElementById("timer");
+    const reviewEl = document.getElementById("review");
+
+const SIMULADO_ID = "teste01";
+const SIMULADO_TITULO = document.title || "Simulado";
+let startTime = null;
+let currentUserName = "";
+
+// Helpers para salvar resultados no LocalStorage
+function formatSeconds(s) {
+  const m = Math.floor(s / 60);
+  const r = s % 60;
+  return `${String(m).padStart(2, "0")}:${String(r).padStart(2, "0")}`;
+}
+function saveResult(record) {
+  try {
+    const raw = localStorage.getItem("simulados");
+    const arr = raw ? JSON.parse(raw) : [];
+    arr.push(record);
+    localStorage.setItem("simulados", JSON.stringify(arr));
+  } catch (e) { console.warn("Falha ao salvar resultado:", e); }
+}
+
+
+    function startQuiz() {
+  const nameInput = document.getElementById("user-name");
+  const nameVal = (nameInput?.value || "").trim();
+  if (!nameVal) { alert("Por favor, informe seu nome antes de iniciar."); return; }
+  currentUserName = nameVal;
+  startTime = Date.now();
+      startScreen.classList.add("hidden");
+      quizScreen.classList.remove("hidden");
+      showQuestion();
+      startTimer();
+    }
+
+    function startTimer() {
+      let timeLeft = totalTime;
+      timer = setInterval(() => {
+        const minutes = Math.floor(timeLeft / 60);
+        const seconds = timeLeft % 60;
+        timerEl.textContent = `Tempo: ${minutes}:${seconds < 10 ? "0" : ""}${seconds}`;
+        if (timeLeft-- <= 0) {
+          clearInterval(timer);
+          showResults();
+        }
+      }, 1000);
+    }
+
+    function updateProgressBar() {
+      const progress = ((currentQuestionIndex + 1) / quizData.length) * 100;
+      document.getElementById('progress-bar').style.width = `${progress}%`;
+    }
+
+    function showQuestion() {
+      const q = quizData[currentQuestionIndex];
+      questionNumberEl.textContent = `${currentQuestionIndex+1}/${quizData.length}`;
+      questionTextEl.textContent = q.question;
+      optionsContainer.innerHTML = '';
+
+      const shuffled = [...q.options].sort(() => Math.random() - 0.5);
+      shuffled.forEach(opt => {
+        const b = document.createElement("button");
+        b.textContent = opt;
+        b.classList.add("quiz-option","w-full","text-left","p-4","border-2","rounded-lg","transition-colors","duration-200","hover:bg-blue-100","hover:border-blue-400");
+        b.onclick = () => selectOption(b, opt);
+        optionsContainer.appendChild(b);
+      });
+
+      nextBtn.textContent = currentQuestionIndex === quizData.length - 1 ? "Ver Resultados" : "Próxima Questão";
+      nextBtn.disabled = true;
+
+      updateProgressBar();
+    }
+
+    function selectOption(button, selected) {
+      const q = quizData[currentQuestionIndex];
+      const buttons = document.querySelectorAll(".quiz-option");
+
+      buttons.forEach(b => b.disabled = true);
+
+      // Armazena a resposta do usuário para a revisão
+      userAnswers[currentQuestionIndex] = selected;
+
+      if (selected === q.answer) {
+        button.classList.add("bg-green-200","border-green-600");
+        score++;
+      } else {
+        button.classList.add("bg-red-200","border-red-600");
+        buttons.forEach(b => {
+          if (b.textContent === q.answer) b.classList.add("bg-green-200","border-green-600");
+        });
+      }
+
+      nextBtn.disabled = false;
+    }
+
+    function nextQuestion() {
+      currentQuestionIndex++;
+      if (currentQuestionIndex < quizData.length) {
+        showQuestion();
+      } else {
+        showResults();
+      }
+    }
+
+    function showResults() {
+  const endTime = Date.now();
+  const timeSpentSeconds = startTime ? Math.round((endTime - startTime) / 1000) : 0;
+  const resultRecord = {
+    id: String(Date.now()),
+    simuladoId: SIMULADO_ID,
+    simuladoTitle: SIMULADO_TITULO,
+    name: currentUserName,
+    score: score,
+    total: quizData.length,
+    percent: quizData.length ? (score / quizData.length) * 100 : 0,
+    timeSeconds: timeSpentSeconds,
+    timeFormatted: formatSeconds(timeSpentSeconds),
+    date: new Date().toISOString()
+  };
+  saveResult(resultRecord);
+      clearInterval(timer);
+      quizScreen.classList.add("hidden");
+      resultScreen.classList.remove("hidden");
+
+      const pct = quizData.length ? Math.round((score/quizData.length)*100) : 0;
+scoreEl.textContent = `Você acertou ${score} de ${quizData.length} questões (${pct}%). Tempo: ${formatSeconds(timeSpentSeconds)}.`;
+
+      reviewEl.innerHTML = quizData.map((q, i) => {
+        const isCorrect = userAnswers[i] === q.answer;
+        const resultClass = isCorrect ? "bg-green-100 border-green-600" : "bg-red-100 border-red-600";
+        return `
+          <div class="p-4 border rounded-lg ${resultClass}">
+            <p class="font-semibold">Q${i+1}: ${q.question}</p>
+            <p class="text-sm">Sua resposta: <span class="font-semibold">${userAnswers[i] || 'Não respondida'}</span></p>
+            <p class="text-sm">Resposta correta: <span class="font-semibold">${q.answer}</span></p>
+            <p class="text-slate-600 text-sm mt-1">${q.explanation}</p>
+          </div>
+        `;
+      }).join('');
+    }
+  </script>
+</body>
+</html>
