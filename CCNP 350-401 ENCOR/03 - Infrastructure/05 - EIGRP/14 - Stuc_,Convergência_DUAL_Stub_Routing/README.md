@@ -127,20 +127,18 @@ Agora é o momento de consolidar o aprendizado e testar sua rapidez e precisão 
 
 ---
 
-👉 **Acesse os simulados de Métrica Composta, Wide Metrics, ECMP, UCMP e Filtragem no EIGRP (CCNP ENCOR 350-401)**
+👉 **Acesse os simulados de SIA, Convergência DUAL e EIGRP Stub Routing (CCNP ENCOR 350-401)**
 
-🔗 [Abrir Simulados — Módulo 09](https://alcancil.github.io/Cisco/CCNP%20350-401%20ENCOR/03%20-%20Infrastructure/05%20-%20EIGRP/09%20-%20Metrica_Composta_Wide_Metrics_ECMP_UCMP_Filtragem/Arquivos/Simulado/)
+🔗 [Abrir Simulados — Parte 14](https://alcancil.github.io/Cisco/CCNP%20350-401%20ENCOR/03%20-%20Infrastructure/05%20-%20EIGRP/14%20-%20Stuc_%2CConverg%C3%AAncia_DUAL_Stub_Routing/Arquivos/Simulado/)
 
 **Simulados temáticos:**
 
-**Simulados temáticos (base de apoio — alinhar títulos aos arquivos finais de SIA/Stub):**
+1. [Convergência DUAL, Estados Passive/Active e Origem de Query (Opcode 3)](https://alcancil.github.io/Cisco/CCNP%20350-401%20ENCOR/03%20-%20Infrastructure/05%20-%20EIGRP/14%20-%20Stuc_%2CConverg%C3%AAncia_DUAL_Stub_Routing/Arquivos/Simulado/01.html)
+2. [Stuck-in-Active (SIA), Active Timer e Sondagem SIA-Query (10) / SIA-Reply (11)](https://alcancil.github.io/Cisco/CCNP%20350-401%20ENCOR/03%20-%20Infrastructure/05%20-%20EIGRP/14%20-%20Stuc_%2CConverg%C3%AAncia_DUAL_Stub_Routing/Arquivos/Simulado/02.html)
+3. [Diagnóstico na CLI (topology active, summary, logs e debug eigrp fsm) vs. Wireshark](https://alcancil.github.io/Cisco/CCNP%20350-401%20ENCOR/03%20-%20Infrastructure/05%20-%20EIGRP/14%20-%20Stuc_%2CConverg%C3%AAncia_DUAL_Stub_Routing/Arquivos/Simulado/03.html)
+4. [EIGRP Stub Routing no Named Mode (connected, summary, receive-only, static, redistributed)](https://alcancil.github.io/Cisco/CCNP%20350-401%20ENCOR/03%20-%20Infrastructure/05%20-%20EIGRP/14%20-%20Stuc_%2CConverg%C3%AAncia_DUAL_Stub_Routing/Arquivos/Simulado/04.html)
+5. [Controle de Escopo com leak-map, Sumarização e EIGRP Stub vs. Áreas OSPF](https://alcancil.github.io/Cisco/CCNP%20350-401%20ENCOR/03%20-%20Infrastructure/05%20-%20EIGRP/14%20-%20Stuc_%2CConverg%C3%AAncia_DUAL_Stub_Routing/Arquivos/Simulado/05.html)
 
-1. [Convergência DUAL, Estados Passive/Active e Origem de Query (Opcode 3)](https://alcancil.github.io/Cisco/CCNP%20350-401%20ENCOR/03%20-%20Infrastructure/05%20-%20EIGRP/09%20-%20Metrica_Composta_Wide_Metrics_ECMP_UCMP_Filtragem/Arquivos/Simulado/01.html)
-2. [Stuck-in-Active (SIA), Active Timer e Sondagem SIA-Query (10) / SIA-Reply (11)](https://alcancil.github.io/Cisco/CCNP%20350-401%20ENCOR/03%20-%20Infrastructure/05%20-%20EIGRP/09%20-%20Metrica_Composta_Wide_Metrics_ECMP_UCMP_Filtragem/Arquivos/Simulado/02.html)
-3. [Diagnóstico na CLI (topology active, summary, logs e debug eigrp fsm) vs. Wireshark](https://alcancil.github.io/Cisco/CCNP%20350-401%20ENCOR/03%20-%20Infrastructure/05%20-%20EIGRP/09%20-%20Metrica_Composta_Wide_Metrics_ECMP_UCMP_Filtragem/Arquivos/Simulado/03.html)
-4. [EIGRP Stub Routing no Named Mode (connected, summary, receive-only, static, redistributed)](https://alcancil.github.io/Cisco/CCNP%20350-401%20ENCOR/03%20-%20Infrastructure/05%20-%20EIGRP/09%20-%20Metrica_Composta_Wide_Metrics_ECMP_UCMP_Filtragem/Arquivos/Simulado/04.html)
-5. [Controle de Escopo com leak-map, Sumarização e EIGRP Stub vs. Áreas OSPF](https://alcancil.github.io/Cisco/CCNP%20350-401%20ENCOR/03%20-%20Infrastructure/05%20-%20EIGRP/09%20-%20Metrica_Composta_Wide_Metrics_ECMP_UCMP_Filtragem/Arquivos/Simulado/05.html)
+**Simulado completo da Parte 14:** [50 questões — 75 minutos](https://alcancil.github.io/Cisco/CCNP%20350-401%20ENCOR/03%20-%20Infrastructure/05%20-%20EIGRP/14%20-%20Stuc_%2CConverg%C3%AAncia_DUAL_Stub_Routing/Arquivos/Simulado/completo.html)
 
-**Simulado completo do Módulo 09:** [50 questões — 75 minutos](https://alcancil.github.io/Cisco/CCNP%20350-401%20ENCOR/03%20-%20Infrastructure/05%20-%20EIGRP/09%20-%20Metrica_Composta_Wide_Metrics_ECMP_UCMP_Filtragem/Arquivos/Simulado/completo.html)
-
-**📊 Painel de Estatísticas:** [Acompanhe seu desempenho](https://alcancil.github.io/Cisco/CCNP%20350-401%20ENCOR/03%20-%20Infrastructure/05%20-%20EIGRP/09%20-%20Metrica_Composta_Wide_Metrics_ECMP_UCMP_Filtragem/Arquivos/Simulado/dashboard.html)
+**📊 Painel de Estatísticas:** [Acompanhe seu desempenho](https://alcancil.github.io/Cisco/CCNP%20350-401%20ENCOR/03%20-%20Infrastructure/05%20-%20EIGRP/14%20-%20Stuc_%2CConverg%C3%AAncia_DUAL_Stub_Routing/Arquivos/Simulado/dashboard.html)
